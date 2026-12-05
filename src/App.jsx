@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Routes, Route } from "react-router-dom";
 import Sidebar from "./components/Sidebar";
-import Dashboard from "./pages/Dashboard";
-import UploadDocument from "./pages/UploadDocument";
-import MyDocuments from "./pages/MyDocuments";
-import MyTasks from "./pages/MyTasks";
+import Dashboard from "./page/Dashboard";
+import UploadDocument from "./page/UploadDocument";
+import MyDocuments from "./page/MyDocuments";
+import MyTasks from "./page/MyTasks";
 import { uploadDocument } from "./services/documentService";
 
 export default function App() {
