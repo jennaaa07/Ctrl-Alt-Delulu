@@ -1,7 +1,7 @@
 import { formatDate, formatFileSize } from "../utils/helpers";
 import { STATUS_LABELS } from "../services/documentService";
 
-export default function DocumentCard({ doc, onDelete }) {
+export default function DocumentCard({ doc, onDelete, onViewAnalysis, onExtractTasks }) {
   return (
     <div className="card doc-card">
       <div className="doc-icon">📄</div>
@@ -16,8 +16,16 @@ export default function DocumentCard({ doc, onDelete }) {
         </div>
       </div>
       <div className="doc-actions">
-        <button className="btn secondary" disabled title="AI extraction is not available yet">
-          Extract tasks (coming soon)
+        <button className="btn primary" onClick={onViewAnalysis}>
+          View Analysis
+        </button>
+        <button
+          className="btn secondary"
+          onClick={onExtractTasks}
+          disabled={!onExtractTasks}
+          title={onExtractTasks ? "Turn this analysis into tasks" : "Analyse this document first"}
+        >
+          Extract tasks
         </button>
         <button className="btn danger" onClick={() => onDelete(doc.id)}>Remove</button>
       </div>

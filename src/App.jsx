@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Routes, Route } from "react-router-dom";
 import Sidebar from "./components/Sidebar";
 import Dashboard from "./page/Dashboard";
@@ -6,23 +6,27 @@ import DocumentHub from "./page/DocumentHub";
 import UploadDocument from "./page/UploadDocument";
 import MyDocuments from "./page/MyDocuments";
 import MyTasks from "./page/MyTasks";
+import AnalysisResult from "./page/AnalysisResult";
 import { useAuth } from "./context/AuthContext";
 import useDocuments from "./hooks/useDocuments";
+import useTasks from "./hooks/useTasks"; // CHANGED
 
 export default function App() {
   const { user, signOut } = useAuth();
-  const docs = useDocuments(user?.id); // loads the signed-in user's documents
-  const [tasks, setTasks] = useState([]); // tasks are not connected to Supabase yet
+  const docs = useDocuments(user?.id);
+  const taskStore = useTasks(user?.id); // CHANGED: tasks now live in Supabase
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const toggleTask = (id) =>
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)));
-  const deleteTask = (id) => setTasks((prev) => prev.filter((t) => t.id !== id));
+  // CHANGED: attach each task's document name so pages can show which assignment it belongs to
+  const tasks = useMemo(() => {
+    const names = new Map(docs.documents.map((d) => [d.id, d.name]));
+    return taskStore.tasks.map((t) => ({ ...t, documentName: names.get(t.documentId) || "" }));
+  }, [taskStore.tasks, docs.documents]);
 
-  // Deleting a document also removes tasks that came from it. Throws on failure.
+  // Deleting a document also deletes its tasks in the database (ON DELETE CASCADE)
   const removeDocument = async (doc) => {
     await docs.removeDocument(doc);
-    setTasks((prev) => prev.filter((t) => t.documentId !== doc.id));
+    taskStore.dropDocumentTasks(doc.id); // CHANGED
   };
 
   // Adapters so the existing Upload Document and My Documents pages keep working
@@ -56,7 +60,10 @@ export default function App() {
 
         <main className="content">
           <Routes>
-            <Route path="/" element={<Dashboard tasks={tasks} documents={docs.documents} onToggleTask={toggleTask} />} />
+            <Route
+              path="/"
+              element={<Dashboard tasks={tasks} documents={docs.documents} onToggleTask={taskStore.toggleTask} />}
+            />
             <Route
               path="/hub"
               element={
@@ -68,13 +75,35 @@ export default function App() {
                   onUpload={docs.uploadDocument}
                   onDelete={removeDocument}
                   onChangeCategory={docs.changeCategory}
-                  onAnalyze={docs.analyzeDocument}
                 />
               }
             />
             <Route path="/upload" element={<UploadDocument onAddDocument={addDocumentLegacy} />} />
-            <Route path="/documents" element={<MyDocuments documents={docs.documents} onDeleteDocument={deleteDocumentLegacy} />} />
-            <Route path="/tasks" element={<MyTasks tasks={tasks} onToggleTask={toggleTask} onDeleteTask={deleteTask} />} />
+            <Route
+              path="/documents"
+              element={
+                <MyDocuments
+                  documents={docs.documents}
+                  tasks={tasks} /* CHANGED */
+                  onAddTasks={taskStore.addTasks} /* CHANGED */
+                  onDeleteDocument={deleteDocumentLegacy}
+                />
+              }
+            />
+            <Route
+              path="/tasks"
+              element={
+                <MyTasks
+                  tasks={tasks}
+                  loading={taskStore.loading} /* CHANGED */
+                  error={taskStore.error} /* CHANGED */
+                  onClearError={taskStore.clearError} /* CHANGED */
+                  onToggleTask={taskStore.toggleTask}
+                  onDeleteTask={taskStore.deleteTask}
+                />
+              }
+            />
+            <Route path="/analysis/:documentId" element={<AnalysisResult onAnalysed={docs.reload} />} />
           </Routes>
         </main>
       </div>

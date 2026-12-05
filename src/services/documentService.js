@@ -60,6 +60,7 @@ function toDocument(row) {
     uploadedAt: row.created_at,
     status: row.analysis_status,
     storagePath: row.file_path,
+    analysisResult: row.analysis_result,
   };
 }
 

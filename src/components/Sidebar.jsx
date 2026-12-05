@@ -13,7 +13,7 @@ export default function Sidebar({ isOpen, onClose, userEmail, onSignOut }) {
     <>
       {isOpen && <div className="overlay" onClick={onClose} />}
       <aside className={`sidebar ${isOpen ? "open" : ""}`}>
-        <div className="brand">🎓 LifeAdmin <span>AI</span></div>
+        <div className="brand">🎓 TaskLulu <span>AI</span></div>
         <nav>
           {links.map((link) => (
             <NavLink

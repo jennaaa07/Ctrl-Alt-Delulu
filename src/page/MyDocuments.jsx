@@ -1,10 +1,15 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import DocumentCard from "../components/DocumentCard";
 import EmptyState from "../components/EmptyState";
+import TaskPreviewModal from "../components/TaskPreviewModal"; // CHANGED
+import { canViewAnalysis, canExtractTasks } from "../utils/analysisParser"; // CHANGED
 
-export default function MyDocuments({ documents, onDeleteDocument }) {
+// CHANGED: two new props, tasks and onAddTasks
+export default function MyDocuments({ documents, tasks = [], onAddTasks, onDeleteDocument }) {
   const [search, setSearch] = useState("");
+  const [extractDoc, setExtractDoc] = useState(null); // CHANGED: the document being turned into tasks
+  const navigate = useNavigate();
 
   const filtered = documents.filter((d) =>
     `${d.name} ${d.course} ${d.type}`.toLowerCase().includes(search.toLowerCase())
@@ -23,7 +28,6 @@ export default function MyDocuments({ documents, onDeleteDocument }) {
       </div>
 
       {documents.length === 0 ? (
-        // The student has not uploaded anything yet
         <div className="card" style={{ marginTop: 16 }}>
           <EmptyState
             icon="📄"
@@ -49,10 +53,29 @@ export default function MyDocuments({ documents, onDeleteDocument }) {
               <div className="card empty">No documents match your search.</div>
             )}
             {filtered.map((doc) => (
-              <DocumentCard key={doc.id} doc={doc} onDelete={onDeleteDocument} />
+              <DocumentCard
+                key={doc.id}
+                doc={doc}
+                onDelete={onDeleteDocument}
+                onViewAnalysis={
+                  canViewAnalysis(doc) ? () => navigate(`/analysis/${doc.id}`) : undefined
+                }
+                // CHANGED: enabled only for successfully analysed documents
+                onExtractTasks={canExtractTasks(doc) ? () => setExtractDoc(doc) : undefined}
+              />
             ))}
           </div>
         </>
+      )}
+
+      {/* CHANGED: the review window */}
+      {extractDoc && (
+        <TaskPreviewModal
+          doc={extractDoc}
+          existingTasks={tasks}
+          onSave={onAddTasks}
+          onClose={() => setExtractDoc(null)}
+        />
       )}
     </div>
   );

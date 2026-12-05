@@ -5,6 +5,7 @@ import DocumentLibrary from "../components/hub/DocumentLibrary";
 import DocumentPreview from "../components/hub/DocumentPreview";
 import { DOCUMENT_STATUS } from "../services/documentService";
 import { formatFileSize } from "../utils/helpers";
+import { useNavigate } from "react-router-dom";
 
 export default function DocumentHub({
   documents, 
@@ -23,6 +24,7 @@ export default function DocumentHub({
   const analysedCount = documents.filter((d) => d.status === DOCUMENT_STATUS.ANALYSED).length;
   const totalBytes = documents.reduce((sum, d) => sum + d.size, 0);
   const show = (value) => (loading ? "…" : value);
+  const navigate = useNavigate();
 
   // Look the document up by id so the preview always shows the latest data
   const previewDoc = documents.find((d) => d.id === previewId) || null;
@@ -72,7 +74,7 @@ export default function DocumentHub({
             onChangeCategory={(doc, category) =>
                 safely(() => onChangeCategory(doc, category))
             }
-            onAnalyze={(doc) => safely(() => onAnalyze(doc))}
+            onAnalyze={(doc) => navigate(`/analysis/${doc.id}`, { state: { startAnalysis: true }})}
         />
       </div>
 
