@@ -10,10 +10,10 @@ export default function UploadDocument({ onAddDocument }) {
   const [course, setCourse] = useState("");
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
-  const inputRef = useRef(null); // lets us click the hidden file input
-  const navigate = useNavigate(); // lets us change page from code
+  const [uploading, setUploading] = useState(false);
+  const inputRef = useRef(null);
+  const navigate = useNavigate();
 
-  // Check the chosen file is a PDF and not too big
   function chooseFile(selected) {
     if (!selected) return;
     if (selected.type !== "application/pdf") {
@@ -36,14 +36,17 @@ export default function UploadDocument({ onAddDocument }) {
     chooseFile(e.dataTransfer.files[0]);
   }
 
-  function handleSubmit() {
-    onAddDocument({
-      name: file.name,
-      size: file.size,
-      type,
-      course: course.trim(),
-    });
-    navigate("/documents"); // go to My Documents after adding
+  async function handleSubmit() {
+    setUploading(true);
+    setError("");
+    try {
+      await onAddDocument(file, { type, course: course.trim() });
+      navigate("/documents");
+    } catch (err) {
+      // Later, real network or storage errors will show up here too
+      setError("Something went wrong while adding the document. Please try again.");
+      setUploading(false);
+    }
   }
 
   return (
@@ -82,6 +85,14 @@ export default function UploadDocument({ onAddDocument }) {
           <div className="selected-file">
             📄 <strong>{file.name}</strong>{" "}
             <span className="muted">({formatFileSize(file.size)})</span>
+            <div className="status-row">
+              <span className="muted">Status:</span>
+              {uploading ? (
+                <span className="badge uploading">Uploading…</span>
+              ) : (
+                <span className="badge ready">Ready to upload</span>
+              )}
+            </div>
           </div>
         )}
 
@@ -106,11 +117,16 @@ export default function UploadDocument({ onAddDocument }) {
           </label>
         </div>
 
-        <button className="btn primary" disabled={!file} onClick={handleSubmit}>
-          Add to My Documents
+        <button
+          className="btn primary"
+          disabled={!file || uploading}
+          onClick={handleSubmit}
+        >
+          {uploading ? "Uploading…" : "Add to My Documents"}
         </button>
         <p className="muted small">
-          AI extraction isn't connected yet. For now the file is only listed, not read.
+          For now, your document is only kept in this browser tab. It isn't sent to a
+          server and isn't read by AI. Refreshing the page clears it.
         </p>
       </div>
     </div>

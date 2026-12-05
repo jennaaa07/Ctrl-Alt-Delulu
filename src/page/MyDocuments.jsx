@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import DocumentCard from "../components/DocumentCard";
+import EmptyState from "../components/EmptyState";
 
 export default function MyDocuments({ documents, onDeleteDocument }) {
   const [search, setSearch] = useState("");
 
-  // Keep only documents whose name, course or type contains the search text
   const filtered = documents.filter((d) =>
     `${d.name} ${d.course} ${d.type}`.toLowerCase().includes(search.toLowerCase())
   );
@@ -22,22 +22,38 @@ export default function MyDocuments({ documents, onDeleteDocument }) {
         </Link>
       </div>
 
-      <input
-        className="search"
-        type="search"
-        placeholder="Search by name, course or type..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-
-      <div className="stack">
-        {filtered.length === 0 && (
-          <div className="card empty">No documents found.</div>
-        )}
-        {filtered.map((doc) => (
-          <DocumentCard key={doc.id} doc={doc} onDelete={onDeleteDocument} />
-        ))}
-      </div>
+      {documents.length === 0 ? (
+        // The student has not uploaded anything yet
+        <div className="card" style={{ marginTop: 16 }}>
+          <EmptyState
+            icon="📄"
+            title="No documents yet."
+            message="Upload your first academic document to get started."
+          >
+            <Link to="/upload" className="btn primary">
+              Upload a document
+            </Link>
+          </EmptyState>
+        </div>
+      ) : (
+        <>
+          <input
+            className="search"
+            type="search"
+            placeholder="Search by name, course or type..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <div className="stack">
+            {filtered.length === 0 && (
+              <div className="card empty">No documents match your search.</div>
+            )}
+            {filtered.map((doc) => (
+              <DocumentCard key={doc.id} doc={doc} onDelete={onDeleteDocument} />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

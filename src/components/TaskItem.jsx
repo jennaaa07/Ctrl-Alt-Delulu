@@ -22,7 +22,9 @@ export default function TaskItem({ task, onToggle, onDelete }) {
           </span>
         </div>
       </div>
-      <span className={`badge ${task.priority.toLowerCase()}`}>{task.priority}</span>
+      {task.priority && (
+          <span className={`badge ${task.priority.toLowerCase()}`}>{task.priority}</span>
+      )}
       {onDelete && (
         <button className="icon-btn" onClick={() => onDelete(task.id)} aria-label="Delete task">🗑️</button>
       )}
