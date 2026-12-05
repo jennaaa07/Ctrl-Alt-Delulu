@@ -1,32 +1,29 @@
 import { useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom"; // CHANGED (was useNavigate)
 import { formatFileSize } from "../utils/helpers";
-
-const MAX_SIZE = 10 * 1024 * 1024; // 10 MB
+import { CATEGORIES } from "../constants/categories"; // CHANGED
+import { validateFile } from "../services/documentService"; // CHANGED (one place for the 20 MB rule)
 
 export default function UploadDocument({ onAddDocument }) {
   const [file, setFile] = useState(null);
-  const [type, setType] = useState("Assignment Brief");
-  const [course, setCourse] = useState("");
+  const [type, setType] = useState(CATEGORIES[0]);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState(""); // CHANGED
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const inputRef = useRef(null);
-  const navigate = useNavigate();
+  // CHANGED: course state removed (your table has no course column)
 
   function chooseFile(selected) {
     if (!selected) return;
-    if (selected.type !== "application/pdf") {
-      setError("Only PDF files are supported.");
-      setFile(null);
-      return;
-    }
-    if (selected.size > MAX_SIZE) {
-      setError("File is too large (max 10 MB).");
+    const problem = validateFile(selected); // CHANGED: PDF only, max 20 MB
+    if (problem) {
+      setError(problem);
       setFile(null);
       return;
     }
     setError("");
+    setSuccess("");
     setFile(selected);
   }
 
@@ -36,15 +33,18 @@ export default function UploadDocument({ onAddDocument }) {
     chooseFile(e.dataTransfer.files[0]);
   }
 
+  // CHANGED: stays on the page and shows a success message
   async function handleSubmit() {
     setUploading(true);
     setError("");
+    setSuccess("");
     try {
-      await onAddDocument(file, { type, course: course.trim() });
-      navigate("/documents");
+      await onAddDocument(file, { type });
+      setSuccess(`"${file.name}" was uploaded successfully.`);
+      setFile(null);
     } catch (err) {
-      // Later, real network or storage errors will show up here too
-      setError("Something went wrong while adding the document. Please try again.");
+      setError(err.message || "Something went wrong while uploading. Please try again.");
+    } finally {
       setUploading(false);
     }
   }
@@ -69,17 +69,27 @@ export default function UploadDocument({ onAddDocument }) {
         >
           <div className="drop-icon">📤</div>
           <strong>Drag & drop your PDF here</strong>
-          <span className="muted">or click to browse (max 10 MB)</span>
+          <span className="muted">or click to browse (max 20 MB)</span>
           <input
             ref={inputRef}
             type="file"
             accept="application/pdf"
             hidden
-            onChange={(e) => chooseFile(e.target.files[0])}
+            onChange={(e) => {
+              chooseFile(e.target.files[0]);
+              e.target.value = "";
+            }}
           />
         </div>
 
         {error && <p className="error">{error}</p>}
+
+        {/* CHANGED: success message with a link to the list */}
+        {success && (
+          <div className="success-box">
+            ✓ {success} <Link to="/documents">View My Documents</Link>
+          </div>
+        )}
 
         {file && (
           <div className="selected-file">
@@ -98,23 +108,14 @@ export default function UploadDocument({ onAddDocument }) {
 
         <div className="form-row">
           <label>
-            Document type
+            Document category
             <select value={type} onChange={(e) => setType(e.target.value)}>
-              <option>Assignment Brief</option>
-              <option>Course Outline</option>
-              <option>Announcement</option>
-              <option>Other</option>
+              {CATEGORIES.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
             </select>
           </label>
-          <label>
-            Course (optional)
-            <input
-              type="text"
-              placeholder="e.g. Database Systems"
-              value={course}
-              onChange={(e) => setCourse(e.target.value)}
-            />
-          </label>
+          {/* CHANGED: Course field removed */}
         </div>
 
         <button
@@ -122,11 +123,11 @@ export default function UploadDocument({ onAddDocument }) {
           disabled={!file || uploading}
           onClick={handleSubmit}
         >
-          {uploading ? "Uploading…" : "Add to My Documents"}
+          {uploading ? "Uploading…" : "Upload document"}
         </button>
         <p className="muted small">
-          For now, your document is only kept in this browser tab. It isn't sent to a
-          server and isn't read by AI. Refreshing the page clears it.
+          Your document is uploaded to your private storage. Only you can access it.
+          It isn't read by AI yet.
         </p>
       </div>
     </div>

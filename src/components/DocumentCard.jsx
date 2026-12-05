@@ -8,7 +8,7 @@ export default function DocumentCard({ doc, onDelete }) {
       <div className="doc-info">
         <div className="task-title">{doc.name}</div>
         <div className="muted">
-          {doc.type} · {doc.course || "No course"} · {formatFileSize(doc.size)}
+          {doc.type} · {formatFileSize(doc.size)}
         </div>
         <div className="muted">Uploaded {formatDate(doc.uploadedAt)}</div>
         <div className="status-row">

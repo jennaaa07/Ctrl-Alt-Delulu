@@ -2,17 +2,18 @@ import { NavLink } from "react-router-dom";
 
 const links = [
   { to: "/", label: "Dashboard", icon: "📊" },
+  { to: "/hub", label: "Document Hub", icon: "🗂️" },
   { to: "/upload", label: "Upload Document", icon: "📤" },
   { to: "/documents", label: "My Documents", icon: "📄" },
   { to: "/tasks", label: "My Tasks", icon: "✅" },
 ];
 
-export default function Sidebar({ isOpen, onClose }) {
+export default function Sidebar({ isOpen, onClose, userEmail, onSignOut }) {
   return (
     <>
       {isOpen && <div className="overlay" onClick={onClose} />}
       <aside className={`sidebar ${isOpen ? "open" : ""}`}>
-        <div className="brand">🎓 TaskLulu <span>AI</span></div>
+        <div className="brand">🎓 LifeAdmin <span>AI</span></div>
         <nav>
           {links.map((link) => (
             <NavLink
@@ -26,7 +27,11 @@ export default function Sidebar({ isOpen, onClose }) {
             </NavLink>
           ))}
         </nav>
-        <p className="sidebar-note">MVP preview · sample data</p>
+
+        <div className="sidebar-user">
+          <div className="sidebar-email" title={userEmail}>{userEmail}</div>
+          <button className="signout-btn" onClick={onSignOut}>Sign out</button>
+        </div>
       </aside>
     </>
   );
