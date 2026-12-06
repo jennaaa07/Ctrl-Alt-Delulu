@@ -4,12 +4,12 @@ const links = [
   { to: "/", label: "Dashboard", icon: "📊" },
   { to: "/hub", label: "Document Hub", icon: "🗂️" },
   { to: "/calendar", label: "Deadline Calendar", icon: "🗓️" }, 
-  { to: "/upload", label: "Upload Document", icon: "📤" },
   { to: "/documents", label: "My Documents", icon: "📄" },
   { to: "/tasks", label: "My Tasks", icon: "✅" },
+  { to: "/collaboration", label: "Group Collaboration", icon: "👥" }, // CHANGED
 ];
 
-export default function Sidebar({ isOpen, onClose, userEmail, onSignOut }) {
+export default function Sidebar({ isOpen, onClose, userEmail, onSignOut, badges = {} }) { // CHANGED
   return (
     <>
       {isOpen && <div className="overlay" onClick={onClose} />}
@@ -18,6 +18,7 @@ export default function Sidebar({ isOpen, onClose, userEmail, onSignOut }) {
         <nav>
           {links.map((link) => (
             <NavLink
+
               key={link.to}
               to={link.to}
               end={link.to === "/"}
@@ -25,6 +26,9 @@ export default function Sidebar({ isOpen, onClose, userEmail, onSignOut }) {
               className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
             >
               <span>{link.icon}</span> {link.label}
+                {badges[link.to] > 0 && (
+              <span className="nav-badge" aria-label={`${badges[link.to]} pending invitations`}>{badges[link.to]}</span>
+              )}
             </NavLink>
           ))}
         </nav>

@@ -11,12 +11,16 @@ import { useAuth } from "./context/AuthContext";
 import useDocuments from "./hooks/useDocuments";
 import useTasks from "./hooks/useTasks"; // CHANGED
 import DeadlineCalendar from "./page/DeadlineCalendar"; // CHANGED
+import GroupCollaboration from "./page/GroupCollaboration"; // CHANGED
+import GroupWorkspace from "./page/GroupWorkspace"; // CHANGED
+import useInvitationCount from "./hooks/useInvitationCount"; // CHANGED
 
 export default function App() {
   const { user, signOut } = useAuth();
   const docs = useDocuments(user?.id);
   const taskStore = useTasks(user?.id); // CHANGED: tasks now live in Supabase
   const [menuOpen, setMenuOpen] = useState(false);
+  const invites = useInvitationCount(user?.id); // CHANGED
 
   // CHANGED: attach each task's document name so pages can show which assignment it belongs to
   const tasks = useMemo(() => {
@@ -51,6 +55,7 @@ export default function App() {
         onClose={() => setMenuOpen(false)}
         userEmail={user?.email}
         onSignOut={signOut}
+        badges={{ "/collaboration": invites.count}}
       />
 
       <div className="main">
@@ -123,6 +128,15 @@ export default function App() {
                   onRemoveTask={taskStore.removeTask}
                 />
               }
+            />
+
+            <Route
+              path="/collaboration"
+              element={<GroupCollaboration documents={docs.documents} onInvitationsChanged={invites.refresh} />}
+            />
+            <Route 
+              path="/collaboration/:groupId" 
+              element={<GroupWorkspace />} 
             />
           
           </Routes>

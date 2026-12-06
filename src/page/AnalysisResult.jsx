@@ -244,7 +244,7 @@ function MessagePanel({ icon, title, children }) {
 
 /* ---------------- Results (unchanged from before) ---------------- */
 
-function ResultView({ doc, analysis: a }) {
+export function ResultView({ doc, analysis: a }) {
   const fileName = doc.file_name ?? doc.name ?? "Untitled document";
   const title = a.title || fileName;
   const docType = a.type || doc.category;
