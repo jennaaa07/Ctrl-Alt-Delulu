@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { extractTasksFromDocument } from "../services/taskService";
 import { formatDate } from "../utils/helpers";
+import { calculatePriority } from "../utils/priority"; 
 import "../tasks.css";
 
 const normalise = (title) => title.trim().toLowerCase();
@@ -38,7 +39,7 @@ export default function TaskPreviewModal({ doc, existingTasks, onSave, onClose }
         setDrafts(
           tasks.map((t, i) => {
             const duplicate = existingTitles.has(normalise(t.title));
-            return { ...t, key: i, duplicate, selected: !duplicate };
+            return { ...t, priority: calculatePriority(t.deadline), key: i, duplicate, selected: !duplicate };
           })
         );
         setPhase("preview");
@@ -131,7 +132,7 @@ export default function TaskPreviewModal({ doc, existingTasks, onSave, onClose }
             <>
               {saveError && <div className="banner error"><span>{saveError}</span></div>}
               <div className="tp-tools">
-                <span className="muted">Review the suggested tasks. Untick any you don't want.</span>
+                <span className="muted">Review the suggested tasks. Untick any you don't want. Priority is set from the deadline and can be changed later in My Tasks.</span>
                 <span>
                   <button className="tp-link" onClick={() => setAll(true)} disabled={busy}>Select all</button>
                   <button className="tp-link" onClick={() => setAll(false)} disabled={busy}>Select none</button>

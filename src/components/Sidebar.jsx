@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 const links = [
   { to: "/", label: "Dashboard", icon: "📊" },
   { to: "/hub", label: "Document Hub", icon: "🗂️" },
+  { to: "/calendar", label: "Deadline Calendar", icon: "🗓️" }, 
   { to: "/upload", label: "Upload Document", icon: "📤" },
   { to: "/documents", label: "My Documents", icon: "📄" },
   { to: "/tasks", label: "My Tasks", icon: "✅" },

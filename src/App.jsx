@@ -10,6 +10,7 @@ import AnalysisResult from "./page/AnalysisResult";
 import { useAuth } from "./context/AuthContext";
 import useDocuments from "./hooks/useDocuments";
 import useTasks from "./hooks/useTasks"; // CHANGED
+import DeadlineCalendar from "./page/DeadlineCalendar"; // CHANGED
 
 export default function App() {
   const { user, signOut } = useAuth();
@@ -100,10 +101,30 @@ export default function App() {
                   onClearError={taskStore.clearError} /* CHANGED */
                   onToggleTask={taskStore.toggleTask}
                   onDeleteTask={taskStore.deleteTask}
+                  onEditTask={taskStore.editTask}
+                  onChangePriority={taskStore.changePriority}
+                  pendingPriority={taskStore.pendingPriority}
                 />
               }
             />
             <Route path="/analysis/:documentId" element={<AnalysisResult onAnalysed={docs.reload} />} />
+            
+            <Route
+              path="/calendar"
+              element={
+                <DeadlineCalendar
+                  tasks={tasks}
+                  loading={taskStore.loading}
+                  error={taskStore.error}
+                  onClearError={taskStore.clearError}
+                  onCreateTask={taskStore.createTask}
+                  onUpdateTask={taskStore.updateTaskDetails}
+                  onToggleTask={taskStore.toggleTask}
+                  onRemoveTask={taskStore.removeTask}
+                />
+              }
+            />
+          
           </Routes>
         </main>
       </div>

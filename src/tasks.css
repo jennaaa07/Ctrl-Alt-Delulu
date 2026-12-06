@@ -46,3 +46,63 @@
   .tp-foot-actions { justify-content: stretch; }
   .tp-foot-actions .btn { flex: 1; }
 }
+
+/* ===== Edit task ===== */
+.task-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.task-edit-btn { background: #eef2ff; color: var(--primary); border: none; border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.task-edit-btn:hover { background: #e0e7ff; }
+.te-textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; font-family: inherit; resize: vertical; min-height: 96px; background: #fff; }
+.te-textarea:focus { outline: 2px solid #c7d2fe; border-color: var(--primary); }
+.field-error { color: #b91c1c; font-size: 0.82rem; font-weight: 500; }
+.te-hint { margin-top: -6px; }
+.tp-modal input:disabled, .tp-modal textarea:disabled { background: #f8fafc; cursor: not-allowed; }
+
+@media (max-width: 560px) {
+  .task-actions { margin-left: auto; }
+}
+
+/* ===== Priority selector ===== */
+.prio-select { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.prio-group { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: #fff; }
+.prio-btn {
+  border: none; background: transparent; font: inherit; font-size: 0.8rem; font-weight: 600;
+  color: var(--muted); padding: 6px 16px; min-height: 34px; cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.prio-btn + .prio-btn { border-left: 1px solid var(--border); }
+.prio-btn:hover:not(:disabled):not(.active) { background: #f8fafc; color: var(--text); }
+.prio-btn:focus-visible { outline: 2px solid #a5b4fc; outline-offset: -2px; }
+.prio-btn:disabled { cursor: not-allowed; opacity: 0.65; }
+
+/* Active colours: High red, Medium amber, Low green (same palette as the existing badges) */
+.prio-btn.high.active { background: #fee2e2; color: #b91c1c; }
+.prio-btn.medium.active { background: #fef3c7; color: #b45309; }
+.prio-btn.low.active { background: #dcfce7; color: #15803d; }
+
+.prio-saving { font-size: 0.8rem; color: var(--muted); }
+
+/* Coloured stripe at the left edge of each task row in My Tasks */
+.task-item.prio-high { box-shadow: inset 4px 0 0 #ef4444; padding-left: 14px; }
+.task-item.prio-medium { box-shadow: inset 4px 0 0 #f59e0b; padding-left: 14px; }
+.task-item.prio-low { box-shadow: inset 4px 0 0 #22c55e; padding-left: 14px; }
+
+/* Phones: full-width, thumb-sized buttons */
+@media (max-width: 560px) {
+  .prio-select { width: 100%; }
+  .prio-group { width: 100%; }
+  .prio-btn { flex: 1; min-height: 40px; padding: 8px 0; }
+}
+
+/* ===== Priority filter and source label ===== */
+.tasks-filters { display: flex; gap: 12px; flex-wrap: wrap; margin-left: auto; }
+.tasks-toolbar .tasks-filters select { margin-left: 0; width: auto; min-width: 150px; }
+.filter-field { display: grid; gap: 4px; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.prio-source { font-size: 0.78rem; color: var(--muted); }
+
+@media (max-width: 560px) {
+  .tasks-filters { margin-left: 0; width: 100%; }
+  .filter-field { flex: 1; min-width: 140px; }
+  .tasks-toolbar .tasks-filters select { width: 100%; }
+}
+
+.badge.st-in_progress { background: #dbeafe; color: #1d4ed8; }
