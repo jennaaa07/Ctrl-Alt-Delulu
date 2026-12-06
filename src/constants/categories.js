@@ -7,7 +7,5 @@ export const CATEGORIES = [
 ];
 
 export const DEFAULT_CATEGORY = "Other Documents";
-
-// "Course Outline" -> "cat-course-outline" (used for colour styling)
 export const categoryClass = (category) =>
   "cat-" + category.toLowerCase().replace(/\s+/g, "-");

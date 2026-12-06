@@ -1,22 +1,21 @@
 import { useState, useRef } from "react";
-import { Link } from "react-router-dom"; // CHANGED (was useNavigate)
+import { Link } from "react-router-dom"; 
 import { formatFileSize } from "../utils/helpers";
-import { CATEGORIES } from "../constants/categories"; // CHANGED
-import { validateFile } from "../services/documentService"; // CHANGED (one place for the 20 MB rule)
+import { CATEGORIES } from "../constants/categories"; 
+import { validateFile } from "../services/documentService"; 
 
 export default function UploadDocument({ onAddDocument }) {
   const [file, setFile] = useState(null);
   const [type, setType] = useState(CATEGORIES[0]);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState(""); // CHANGED
+  const [success, setSuccess] = useState(""); 
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const inputRef = useRef(null);
-  // CHANGED: course state removed (your table has no course column)
 
   function chooseFile(selected) {
     if (!selected) return;
-    const problem = validateFile(selected); // CHANGED: PDF only, max 20 MB
+    const problem = validateFile(selected); 
     if (problem) {
       setError(problem);
       setFile(null);
@@ -33,7 +32,6 @@ export default function UploadDocument({ onAddDocument }) {
     chooseFile(e.dataTransfer.files[0]);
   }
 
-  // CHANGED: stays on the page and shows a success message
   async function handleSubmit() {
     setUploading(true);
     setError("");
@@ -84,7 +82,6 @@ export default function UploadDocument({ onAddDocument }) {
 
         {error && <p className="error">{error}</p>}
 
-        {/* CHANGED: success message with a link to the list */}
         {success && (
           <div className="success-box">
             ✓ {success} <Link to="/documents">View My Documents</Link>
@@ -115,7 +112,6 @@ export default function UploadDocument({ onAddDocument }) {
               ))}
             </select>
           </label>
-          {/* CHANGED: Course field removed */}
         </div>
 
         <button

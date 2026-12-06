@@ -1,27 +1,24 @@
 import { supabase } from "../lib/supabaseClient";
-import { calculatePriority } from "../utils/priority"; // CHANGED
-import { TASK_CATEGORIES, TASK_STATUSES, REMINDERS } from "../constants/taskOptions"; // CHANGED
+import { calculatePriority } from "../utils/priority"; 
+import { TASK_CATEGORIES, TASK_STATUSES, REMINDERS } from "../constants/taskOptions"; 
 
 const COLUMNS =
-  "id, document_id, title, description, deadline, priority, priority_is_manual, status, created_at, start_date, category, reminder"; // CHANGED
+  "id, document_id, title, description, deadline, priority, priority_is_manual, status, created_at, start_date, category, reminder"; 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const PRIORITIES = ["high", "medium", "low"];
 
 const capitalise = (s) => (s ? s[0].toUpperCase() + s.slice(1) : "");
 
-// CHANGED: the calendar date we stored ("YYYY-MM-DD"). Deadlines are saved at 12:00 UTC, so the
-// UTC date is exactly the date the user meant, in every time zone.
 function toCalendarDate(iso) {
   if (!iso) return "";
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
 }
 
-// Database row -> the object shape the pages already use
 function toTask(row) {
   const dueDate = toCalendarDate(row.deadline);
   const isManual = row.priority_is_manual === true;
-  // CHANGED: a manual priority is kept as saved. An automatic one is always worked out from the deadline.
+ 
   const effectivePriority = isManual ? row.priority : calculatePriority(dueDate);
 
   return {
@@ -30,13 +27,13 @@ function toTask(row) {
     title: row.title,
     description: row.description || "",
     deadline: row.deadline,
-    dueDate, // "" when there is no deadline
-    priority: capitalise(effectivePriority), // "High" | "Medium" | "Low"
-    storedPriority: row.priority, // CHANGED: what is saved in the database right now
-    priorityIsManual: isManual, // CHANGED
-    startDate: row.start_date || "", // CHANGED
-    category: row.category || "University", // CHANGED
-    reminder: row.reminder || "none", // CHANGED
+    dueDate, 
+    priority: capitalise(effectivePriority), 
+    storedPriority: row.priority, 
+    priorityIsManual: isManual, 
+    startDate: row.start_date || "", 
+    category: row.category || "University", 
+    reminder: row.reminder || "none", 
     status: row.status,
     completed: row.status === "completed",
     createdAt: row.created_at,
@@ -49,7 +46,6 @@ function explain(error, fallback) {
   if (error?.code === "42703" || /priority_is_manual/i.test(msg)) {
     return "The 'priority_is_manual' column is missing. Run the priority SQL migration in Supabase first.";
   }
-  // CHANGED: new messages
   if (error?.code === "23505") {
     return "Another task for this document already has that title. Please choose a different one.";
   }
@@ -65,10 +61,7 @@ function explain(error, fallback) {
   return msg || fallback;
 }
 
-/* ---------------- Reading and changing saved tasks ---------------- */
-
 export async function listTasks() {
-  // Row-level security returns ONLY the signed-in user's tasks
   const { data, error } = await supabase
     .from("tasks")
     .select(COLUMNS)
@@ -77,20 +70,15 @@ export async function listTasks() {
   return data.map(toTask);
 }
 
-// Saves the tasks the user ticked. Returns { added, skipped }.
-// "skipped" = tasks that already existed for this document (duplicates are ignored).
 export async function saveTasks(documentId, drafts) {
   const rows = drafts.map((d) => ({
     document_id: documentId,
     title: d.title.trim(),
     description: d.description?.trim() || null,
-    // Date-only deadlines are stored at 12:00 UTC so the same calendar day shows in nearly every time zone
     deadline: d.deadline && DATE_ONLY.test(d.deadline) ? `${d.deadline}T12:00:00Z` : null,
-        // CHANGED: automatic priority from the deadline (Gemini's suggestion is no longer used)
     priority: calculatePriority(d.deadline),
     priority_is_manual: false,
     status: "pending",
-    // user_id is filled in by the database from the signed-in session
   }));
 
   const { data, error } = await supabase
@@ -109,9 +97,6 @@ export async function updateTaskStatus(id, status) {
   if (!data?.length) throw new Error("Task not found.");
 }
 
-// CHANGED: edits the title, description and/or deadline of ONE task.
-// `changes` can contain: title (string), description (string), deadline ("YYYY-MM-DD" or null).
-// Only the fields present in `changes` are updated.
 export async function updateTask(id, changes) {
   const payload = {};
 
@@ -125,24 +110,21 @@ export async function updateTask(id, changes) {
   if ("description" in changes) {
     const description = (changes.description || "").trim();
     if (description.length > 2000) throw new Error("The description must be 2000 characters or fewer.");
-    payload.description = description || null; // empty text is stored as "no description"
+    payload.description = description || null; 
   }
 
   if ("deadline" in changes) {
     if (changes.deadline && !DATE_ONLY.test(changes.deadline)) {
       throw new Error("Please choose a valid deadline date.");
     }
-        // CHANGED: a new deadline means a new automatic priority, and the manual choice is cleared
+        
     payload.priority = calculatePriority(changes.deadline || null);
     payload.priority_is_manual = false;
-    // Same rule as when tasks are created: date-only, stored at 12:00 UTC. null = Not specified
     payload.deadline = changes.deadline ? `${changes.deadline}T12:00:00Z` : null;
   }
 
   if (Object.keys(payload).length === 0) throw new Error("Nothing to update.");
 
-  // .eq("id", id) selects ONE existing row. Row-level security makes the database
-  // ignore the row if it isn't the signed-in user's, so `data` comes back empty.
   const { data, error } = await supabase.from("tasks").update(payload).eq("id", id).select(COLUMNS);
   if (error) throw new Error(explain(error, "Could not save your changes."));
   if (!data?.length) throw new Error("Task not found, or you don't have permission to edit it.");
@@ -150,7 +132,6 @@ export async function updateTask(id, changes) {
   return toTask(data[0]);
 }
 
-// Sets the priority of ONE task by hand ("high", "medium" or "low")
 export async function updateTaskPriority(id, priority) {
   if (!PRIORITIES.includes(priority)) {
     throw new Error("Priority must be High, Medium or Low.");
@@ -158,7 +139,7 @@ export async function updateTaskPriority(id, priority) {
 
   const { data, error } = await supabase
     .from("tasks")
-    .update({ priority, priority_is_manual: true }) // CHANGED: remember that the user chose it
+    .update({ priority, priority_is_manual: true }) 
     .eq("id", id)
     .select(COLUMNS);
   if (error) throw new Error(explain(error, "Could not change the priority."));
@@ -167,8 +148,6 @@ export async function updateTaskPriority(id, priority) {
   return toTask(data[0]);
 }
 
-// CHANGED: saves up-to-date AUTOMATIC priorities for a list of tasks.
-// `.eq("priority_is_manual", false)` guarantees a manual choice can never be overwritten, even in a race.
 export async function syncAutoPriority(priority, ids) {
   if (!ids.length) return;
   const { error } = await supabase
@@ -185,11 +164,8 @@ export async function deleteTask(id) {
   if (!data?.length) throw new Error("Task not found.");
 }
 
-/* ---------------- Asking the AI for suggestions (saves nothing) ---------------- */
+const extractionsInFlight = new Map(); 
 
-const extractionsInFlight = new Map(); // documentId -> request currently running
-
-// One request per document at a time, so double clicks or React's dev double-run can't cost two AI calls
 export function extractTasksFromDocument(documentId) {
   if (extractionsInFlight.has(documentId)) return extractionsInFlight.get(documentId);
   const request = requestExtraction(documentId).finally(() => extractionsInFlight.delete(documentId));
@@ -203,7 +179,6 @@ async function requestExtraction(documentId) {
   if (data?.error) throw new Error(data.error);
   if (!Array.isArray(data?.tasks)) throw new Error("The task generator returned an unexpected response.");
 
-  // The server already validated these. We check again before showing anything.
   return data.tasks.map(cleanSuggestion).filter(Boolean);
 }
 
@@ -219,15 +194,14 @@ function cleanSuggestion(t) {
 
 async function readFunctionError(error) {
   try {
-    const body = await error.context.json(); // the function's own error message
+    const body = await error.context.json(); 
     if (body?.error) return body.error;
   } catch {
-    /* fall through */
+   
   }
   return error.message || "Could not generate tasks. Please try again.";
 }
 
-// CHANGED: creates a task by hand (not from a document)
 export async function createTask(fields) {
   const title = (fields.title || "").trim();
   if (!title) throw new Error("Please enter a task name.");
@@ -244,18 +218,16 @@ export async function createTask(fields) {
   const { data, error } = await supabase
     .from("tasks")
     .insert({
-      document_id: null, // a manual task belongs to no document
+      document_id: null, 
       title,
       description: (fields.description || "").trim() || null,
       start_date: fields.startDate || null,
-      deadline: `${fields.dueDate}T12:00:00Z`, // date-only, stored at 12:00 UTC like every other task
-      // "Automatic" uses your deadline rule. A chosen priority is remembered as manual.
+      deadline: `${fields.dueDate}T12:00:00Z`, 
       priority: isAuto ? calculatePriority(fields.dueDate) : fields.priority,
       priority_is_manual: !isAuto,
       status: fields.status,
       category: fields.category,
       reminder: fields.reminder,
-      // user_id is filled in by the database from the signed-in session
     })
     .select(COLUMNS)
     .single();
@@ -263,9 +235,6 @@ export async function createTask(fields) {
   return toTask(data);
 }
 
-// CHANGED: updates several fields of ONE task. `changes` holds only what the user changed:
-// title, description, startDate, dueDate, priority ("auto"|"high"|"medium"|"low"), status, category, reminder.
-// `current` is the task as shown now (used to check the start date against the due date).
 export async function updateTaskDetails(id, changes, current) {
   const payload = {};
 
@@ -306,7 +275,6 @@ export async function updateTaskDetails(id, changes, current) {
   }
   if (startDate && dueDate && startDate > dueDate) throw new Error("The start date can't be after the due date.");
 
-  // Priority: a chosen value wins. Otherwise a new due date recalculates it (your existing rule).
   if ("priority" in changes) {
     if (changes.priority === "auto") {
       payload.priority = calculatePriority(dueDate || null);

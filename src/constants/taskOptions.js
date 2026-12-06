@@ -1,6 +1,5 @@
 export const TASK_CATEGORIES = ["University", "Work", "Personal", "Projects", "Others"];
 
-// "pending" is shown as "To Do"
 export const TASK_STATUSES = [
   { value: "pending", label: "To Do" },
   { value: "in_progress", label: "In Progress" },
@@ -15,7 +14,6 @@ export const REMINDERS = [
   { value: "1_week_before", label: "1 week before" },
 ];
 
-// "auto" = worked out from the due date (your existing automatic-priority rule)
 export const PRIORITY_CHOICES = [
   { value: "auto", label: "Automatic (from due date)" },
   { value: "high", label: "High" },

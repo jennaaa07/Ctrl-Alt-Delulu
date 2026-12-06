@@ -24,7 +24,7 @@ export default function DocumentLibrary({
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState("newest");
-  const [confirmId, setConfirmId] = useState(null); // row asking "Delete?"
+  const [confirmId, setConfirmId] = useState(null); 
   const [busyId, setBusyId] = useState(null);
 
   const visible = useMemo(() => {

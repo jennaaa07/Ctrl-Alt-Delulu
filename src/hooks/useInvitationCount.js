@@ -12,14 +12,13 @@ export default function useInvitationCount(userId) {
     try {
       setCount((await groupService.listMyInvitations()).length);
     } catch {
-      /* the badge is optional, so errors are ignored here */
     }
   }, [userId]);
 
   useEffect(() => {
     refresh();
-    const timer = setInterval(refresh, 60000); // check once a minute
-    window.addEventListener("focus", refresh); // and when the user comes back to the tab
+    const timer = setInterval(refresh, 60000); 
+    window.addEventListener("focus", refresh); 
     return () => {
       clearInterval(timer);
       window.removeEventListener("focus", refresh);

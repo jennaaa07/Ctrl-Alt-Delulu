@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as taskService from "../services/taskService";
 
-// CHANGED: after loading, save any automatic priorities that are out of date
-// (for example a task that is now due in 6 days is High). Manual priorities are never touched.
 async function syncAutoPriorities(list) {
   const outdated = list.filter(
     (t) => !t.priorityIsManual && t.storedPriority !== t.priority.toLowerCase()
@@ -12,7 +10,6 @@ async function syncAutoPriorities(list) {
     try {
       await taskService.syncAutoPriority(priority, ids);
     } catch (err) {
-      // Not shown to the user: the screen is already correct because priority is calculated on load
       console.warn("Could not save automatic priorities:", err.message);
     }
   }
@@ -22,11 +19,10 @@ export default function useTasks(userId) {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-    // CHANGED: { taskId: "high" } while that task's new priority is being saved
+   
   const [pendingPriority, setPendingPriority] = useState({});
-  const savingPriorityIds = useRef(new Set()); // instant guard against double taps
+  const savingPriorityIds = useRef(new Set()); 
 
-  // Load this user's tasks from Supabase (also runs again after a refresh)
   const reload = useCallback(async () => {
     if (!userId) {
       setTasks([]);
@@ -38,7 +34,7 @@ export default function useTasks(userId) {
     try {
             const list = await taskService.listTasks();
       setTasks(list);
-      syncAutoPriorities(list); // CHANGED: runs in the background
+      syncAutoPriorities(list); 
     } catch (err) {
       setError(err.message);
     } finally {
@@ -50,14 +46,13 @@ export default function useTasks(userId) {
     reload();
   }, [reload]);
 
-  // Used by the preview modal. Throws on failure so the modal can show the message.
+  
   async function addTasks(documentId, drafts) {
     const { added, skipped } = await taskService.saveTasks(documentId, drafts);
     setTasks((prev) => [...added, ...prev]);
     return { added: added.length, skipped };
   }
 
-  // Pending <-> completed. The checkbox changes instantly, and is undone if saving fails.
   async function toggleTask(id) {
     const task = tasks.find((t) => t.id === id);
     if (!task) return;
@@ -76,14 +71,12 @@ export default function useTasks(userId) {
     }
   }
 
-    // CHANGED: creates a task by hand. Throws on failure so the form can show the message.
   async function createTask(fields) {
     const task = await taskService.createTask(fields);
     setTasks((prev) => [task, ...prev]);
     return task;
   }
 
-  // CHANGED: saves several edited fields of one task. Returns the updated task.
   async function updateTaskDetails(id, changes) {
     const current = tasks.find((t) => t.id === id);
     if (!current) throw new Error("Task not found.");
@@ -92,36 +85,32 @@ export default function useTasks(userId) {
     return updated;
   }
 
-  // CHANGED: like deleteTask, but THROWS on failure so the page can show clear feedback
   async function removeTask(id) {
     await taskService.deleteTask(id);
     setTasks((prev) => prev.filter((t) => t.id !== id));
   }
 
-    // CHANGED: saves edits to one task. It THROWS on failure so the edit window can show the message.
   async function editTask(id, changes) {
     const updated = await taskService.updateTask(id, changes);
-    // Replace the old version in place (same id, so no duplicate is created)
     setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
     return updated;
   }
 
-    // CHANGED: changes one task's priority. The screen only updates AFTER Supabase confirms.
   async function changePriority(id, priority) {
     const task = tasks.find((t) => t.id === id);
     if (!task) return;
-    if (task.priority.toLowerCase() === priority) return; // already that priority
-    if (savingPriorityIds.current.has(id)) return; // already saving this task
+    if (task.priority.toLowerCase() === priority) return; 
+    if (savingPriorityIds.current.has(id)) return;
 
     savingPriorityIds.current.add(id);
-    setPendingPriority((prev) => ({ ...prev, [id]: priority })); // shows "Saving…"
+    setPendingPriority((prev) => ({ ...prev, [id]: priority })); 
     setError("");
 
     try {
       const updated = await taskService.updateTaskPriority(id, priority);
       setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
     } catch (err) {
-      // The task in `tasks` was never changed, so the previous priority stays visible
+
       setError(err.message);
     } finally {
       savingPriorityIds.current.delete(id);
@@ -142,7 +131,7 @@ export default function useTasks(userId) {
     }
   }
 
-  // After a document is deleted, the database removes its tasks. This updates the screen.
+  
   const dropDocumentTasks = (documentId) =>
     setTasks((prev) => prev.filter((t) => t.documentId !== documentId));
 

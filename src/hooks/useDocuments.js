@@ -27,7 +27,6 @@ export default function useDocuments(userId) {
     reload();
   }, [reload]);
 
-  // These three throw on failure so the screen that called them can show the error
   async function uploadDocument(file, details, onProgress) {
     const doc = await documentService.uploadDocument(file, details, onProgress);
     setDocuments((prev) => [doc, ...prev]);
@@ -56,7 +55,6 @@ export default function useDocuments(userId) {
 }
 
 async function analyzeDocument(doc) {
-  // Immediately show the processing status
   setDocuments((prev) =>
     prev.map((d) =>
       d.id === doc.id ? { ...d, status: "processing" } : d
@@ -64,10 +62,8 @@ async function analyzeDocument(doc) {
   );
 
   try {
-    // Call Gemini through the Supabase Edge Function
     const analysis = await documentService.analyzeDocument(doc.id);
 
-    // Update the document after successful analysis
     setDocuments((prev) =>
       prev.map((d) =>
         d.id === doc.id
@@ -82,7 +78,6 @@ async function analyzeDocument(doc) {
 
     return analysis;
   } catch (err) {
-    // Show failed status if analysis fails
     setDocuments((prev) =>
       prev.map((d) =>
         d.id === doc.id ? { ...d, status: "failed" } : d

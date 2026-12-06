@@ -12,7 +12,6 @@ export default function Dashboard({ tasks, documents, onToggleTask }) {
     return !t.completed && d !== null && d >= 0 && d <= 7;
   }).length;
 
-  // Pending tasks that have a real deadline, earliest first
   const upcoming = tasks
     .filter((t) => !t.completed && t.dueDate)
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
@@ -25,7 +24,6 @@ export default function Dashboard({ tasks, documents, onToggleTask }) {
       <h1>Welcome 👋</h1>
       <p className="muted">Here's a summary of your academic workload.</p>
 
-      {/* With no data, every number below is simply 0 */}
       <div className="grid stats">
         <StatCard icon="📋" label="Total tasks" value={tasks.length} color="blue" />
         <StatCard icon="⏰" label="Due in 7 days" value={dueSoon} color="orange" />

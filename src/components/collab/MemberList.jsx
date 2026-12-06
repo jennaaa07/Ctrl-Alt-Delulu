@@ -6,12 +6,12 @@ export default function MemberList({
   members, invitations, isOwner, myUserId,
   onInvite, onRemove, onRevoke, onCopyLink, onLeave, onDeleteGroup,
 }) {
-  const [confirm, setConfirm] = useState(null); // e.g. "remove:<id>", "leave", "delete"
+  const [confirm, setConfirm] = useState(null); 
   const [busy, setBusy] = useState(false);
 
   async function run(action) {
     setBusy(true);
-    await action(); // the page shows any error, and never throws here
+    await action(); 
     setBusy(false);
     setConfirm(null);
   }

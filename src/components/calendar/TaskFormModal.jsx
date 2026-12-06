@@ -56,7 +56,7 @@ export default function TaskFormModal({ defaultDueDate, onSave, onClose }) {
 
     setSaving(true);
     try {
-      await onSave(form); // the page closes this window when saving worked
+      await onSave(form); 
     } catch (err) {
       setError(err.message || "Could not save the task. Please try again.");
       setSaving(false);
@@ -150,7 +150,7 @@ export default function TaskFormModal({ defaultDueDate, onSave, onClose }) {
                 onChange={(e) => setNewSubtask(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
-                    e.preventDefault(); // Enter adds the subtask, it doesn't submit the whole form
+                    e.preventDefault(); 
                     addSubtask();
                   }
                 }}

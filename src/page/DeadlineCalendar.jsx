@@ -16,23 +16,21 @@ export default function DeadlineCalendar({
   const { user } = useAuth();
   const subtaskStore = useSubtasks(user?.id);
 
-  const [view, setView] = useState("month"); // month | week | day
-  const [cursor, setCursor] = useState(() => new Date()); // the date the calendar is looking at
-  const [selectedDate, setSelectedDate] = useState(null); // "YYYY-MM-DD" filter for the list
+  const [view, setView] = useState("month"); 
+  const [cursor, setCursor] = useState(() => new Date()); 
+  const [selectedDate, setSelectedDate] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [openTaskId, setOpenTaskId] = useState(null);
-  const [notice, setNotice] = useState(null); // { type: "success" | "error", text }
+  const [notice, setNotice] = useState(null); 
 
   const today = todayString();
 
-  // Feedback messages disappear by themselves
   useEffect(() => {
     if (!notice) return undefined;
     const timer = setTimeout(() => setNotice(null), 4000);
     return () => clearTimeout(timer);
   }, [notice]);
 
-  // Summary cards: always calculated from the real tasks
   const stats = useMemo(
     () => ({
       total: tasks.length,
@@ -46,12 +44,12 @@ export default function DeadlineCalendar({
   const openTask = tasks.find((t) => t.id === openTaskId) || null;
 
   function handleSelectDate(dateString) {
-    setSelectedDate((current) => (current === dateString ? null : dateString)); // click again to clear
+    setSelectedDate((current) => (current === dateString ? null : dateString)); 
     if (view !== "month") setCursor(fromDateString(dateString));
   }
 
   async function handleCreate(fields) {
-    const task = await onCreateTask(fields); // throws if saving fails (the form shows the message)
+    const task = await onCreateTask(fields); 
     setShowForm(false);
     if (fields.subtasks.length > 0) {
       try {
@@ -63,7 +61,7 @@ export default function DeadlineCalendar({
     } else {
       setNotice({ type: "success", text: `Task "${task.title}" was added.` });
     }
-    setCursor(task.dueDate ? fromDateString(task.dueDate) : new Date()); // show it on the calendar
+    setCursor(task.dueDate ? fromDateString(task.dueDate) : new Date()); 
   }
 
   async function handleUpdate(id, changes) {
@@ -74,7 +72,7 @@ export default function DeadlineCalendar({
 
   async function handleDelete(id) {
     const title = openTask?.title || "Task";
-    await onRemoveTask(id); // throws if deleting fails (the drawer shows the message)
+    await onRemoveTask(id); 
     setOpenTaskId(null);
     setNotice({ type: "success", text: `"${title}" was deleted.` });
   }

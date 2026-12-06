@@ -12,12 +12,10 @@ export function AuthProvider({ children }) {
       setLoading(false);
       return;
     }
-    // 1. Restore an existing login (e.g. after a page refresh)
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setLoading(false);
     });
-    // 2. Stay updated when the user signs in or out
     const { data } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession);
     });

@@ -11,8 +11,6 @@ const prio = (task) => task.priority.toLowerCase();
 export default function CalendarPanel({
   tasks, view, onViewChange, cursor, onCursorChange, selectedDate, onSelectDate, onOpenTask, today,
 }) {
-  // "2026-12-20" -> tasks due that day. Calendar and list both come from the same `tasks`,
-  // so they can never disagree.
   const byDate = useMemo(() => {
     const map = new Map();
     tasks.forEach((t) => {

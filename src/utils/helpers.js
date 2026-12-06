@@ -1,5 +1,3 @@
-// Returns a date string (YYYY-MM-DD) that is `days` from today.
-// Used only for SAMPLE data so the demo always looks current.
 export function daysFromNow(days) {
   const d = new Date();
   d.setDate(d.getDate() + days);
@@ -20,7 +18,6 @@ export function formatFileSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-// Whole days from today until the date (negative = overdue)
 export function daysUntil(dateString) {
   if (!dateString) return null;
   const today = new Date(new Date().toDateString());

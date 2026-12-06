@@ -2,13 +2,12 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import DocumentCard from "../components/DocumentCard";
 import EmptyState from "../components/EmptyState";
-import TaskPreviewModal from "../components/TaskPreviewModal"; // CHANGED
-import { canViewAnalysis, canExtractTasks } from "../utils/analysisParser"; // CHANGED
+import TaskPreviewModal from "../components/TaskPreviewModal";
+import { canViewAnalysis, canExtractTasks } from "../utils/analysisParser";
 
-// CHANGED: two new props, tasks and onAddTasks
 export default function MyDocuments({ documents, tasks = [], onAddTasks, onDeleteDocument }) {
   const [search, setSearch] = useState("");
-  const [extractDoc, setExtractDoc] = useState(null); // CHANGED: the document being turned into tasks
+  const [extractDoc, setExtractDoc] = useState(null); 
   const navigate = useNavigate();
 
   const filtered = documents.filter((d) =>
@@ -60,7 +59,6 @@ export default function MyDocuments({ documents, tasks = [], onAddTasks, onDelet
                 onViewAnalysis={
                   canViewAnalysis(doc) ? () => navigate(`/analysis/${doc.id}`) : undefined
                 }
-                // CHANGED: enabled only for successfully analysed documents
                 onExtractTasks={canExtractTasks(doc) ? () => setExtractDoc(doc) : undefined}
               />
             ))}
@@ -68,7 +66,6 @@ export default function MyDocuments({ documents, tasks = [], onAddTasks, onDelet
         </>
       )}
 
-      {/* CHANGED: the review window */}
       {extractDoc && (
         <TaskPreviewModal
           doc={extractDoc}

@@ -1,7 +1,6 @@
 export const MAX_INVITES_AT_ONCE = 10;
 const GMAIL = /^[a-z0-9._%+-]+@(gmail|googlemail)\.com$/;
 
-// Gmail ignores dots and +tags, so john.doe+x@gmail.com and johndoe@gmail.com are the same inbox
 export function normalizeGmail(email) {
   const [local, domain] = email.trim().toLowerCase().split("@");
   if (!domain) return email.trim().toLowerCase();
@@ -11,7 +10,6 @@ export function normalizeGmail(email) {
   return `${local}@${domain}`;
 }
 
-// Turns "a@gmail.com, b@gmail.com" (commas, spaces or new lines) into { valid, invalid }
 export function parseGmailList(text) {
   const valid = [];
   const invalid = [];
@@ -26,7 +24,7 @@ export function parseGmailList(text) {
         return;
       }
       const key = normalizeGmail(address);
-      if (seen.has(key)) return; // same inbox written twice
+      if (seen.has(key)) return; 
       seen.add(key);
       valid.push(address);
     });

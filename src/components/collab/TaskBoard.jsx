@@ -24,7 +24,7 @@ export default function TaskBoard({ tasks, isOwner, myUserId, onAdd, onUpdate, o
     e.preventDefault();
     if (!title.trim() || busy) return;
     setBusy(true);
-    const ok = await onAdd({ title, deadline, priority }); // true when it worked
+    const ok = await onAdd({ title, deadline, priority }); 
     if (ok) {
       setTitle("");
       setDeadline("");

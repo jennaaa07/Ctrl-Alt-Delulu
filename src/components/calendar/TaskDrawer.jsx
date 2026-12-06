@@ -4,7 +4,6 @@ import { validateTaskFields } from "../../utils/taskForm";
 import { statusInfo, formatShortDate } from "../../utils/calendar";
 import "../../tasks.css";
 
-// The form values for a task (priority is "auto" unless the user chose it by hand)
 const toForm = (task) => ({
   title: task.title,
   description: task.description || "",
@@ -16,7 +15,6 @@ const toForm = (task) => ({
   reminder: task.reminder,
 });
 
-// Only the fields the user actually changed
 function diff(form, task) {
   const base = toForm(task);
   const changes = {};
@@ -42,13 +40,11 @@ export default function TaskDrawer({ task, subtasks, today, onSave, onDelete, on
   const [subError, setSubError] = useState("");
   const [subBusy, setSubBusy] = useState(false);
 
-  // If the task changes (after saving, or from the list), show its new values
   const signature = [task.id, task.title, task.description, task.startDate, task.dueDate, task.priority,
     task.priorityIsManual, task.status, task.category, task.reminder].join("|");
   useEffect(() => {
     setForm(toForm(task));
     setErrors({});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature]);
 
   useEffect(() => {
@@ -86,7 +82,7 @@ export default function TaskDrawer({ task, subtasks, today, onSave, onDelete, on
     setDeleting(true);
     setError("");
     try {
-      await onDelete(task.id); // the page closes the drawer when it worked
+      await onDelete(task.id); 
     } catch (err) {
       setError(err.message || "Could not delete the task.");
       setDeleting(false);
@@ -94,7 +90,6 @@ export default function TaskDrawer({ task, subtasks, today, onSave, onDelete, on
     }
   }
 
-  // Runs one subtask action and shows its error, if any
   async function runSub(action) {
     if (subBusy) return false;
     setSubBusy(true);
@@ -216,7 +211,6 @@ export default function TaskDrawer({ task, subtasks, today, onSave, onDelete, on
             </button>
           </div>
 
-          {/* ---------- Subtasks ---------- */}
           <div className="dc-subtasks">
             <div className="dc-subhead">
               <strong>Subtasks</strong>
@@ -277,7 +271,6 @@ export default function TaskDrawer({ task, subtasks, today, onSave, onDelete, on
             </div>
           </div>
 
-          {/* ---------- Delete ---------- */}
           <div className="dc-danger">
             {confirmDelete ? (
               <>

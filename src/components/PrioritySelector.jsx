@@ -6,9 +6,6 @@ const OPTIONS = [
   { value: "low", label: "Low" },
 ];
 
-// value: the priority shown ("high" | "medium" | "low")
-// pendingValue: the priority being saved right now, or undefined
-// isManual: true if the user chose it, false if it was set from the deadline
 export default function PrioritySelector({ value, pendingValue, isManual, onChange, taskTitle }) {
   const saving = Boolean(pendingValue);
   const shown = pendingValue || value;
@@ -32,7 +29,6 @@ export default function PrioritySelector({ value, pendingValue, isManual, onChan
       {saving ? (
         <span className="prio-saving" role="status">Saving…</span>
       ) : (
-        // CHANGED
         <span
           className="prio-source"
           title={isManual ? "You chose this priority" : "Set automatically from the deadline"}

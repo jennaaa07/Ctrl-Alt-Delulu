@@ -3,16 +3,16 @@ import { Link } from "react-router-dom";
 import TaskItem from "../components/TaskItem";
 import TaskEditModal from "../components/TaskEditModal";
 import EmptyState from "../components/EmptyState";
-import { sortTasks } from "../utils/priority"; // CHANGED
+import { sortTasks } from "../utils/priority"; 
 
 export default function MyTasks({
   tasks, loading, error, onClearError,
   onToggleTask, onDeleteTask, onEditTask,
   onChangePriority, pendingPriority = {},
 }) {
-  const [filter, setFilter] = useState("all"); // all | pending | completed
+  const [filter, setFilter] = useState("all"); 
   const [documentFilter, setDocumentFilter] = useState("all");
-  const [priorityFilter, setPriorityFilter] = useState("all"); // CHANGED: all | high | medium | low
+  const [priorityFilter, setPriorityFilter] = useState("all"); 
   const [editingTask, setEditingTask] = useState(null);
 
   const documentOptions = useMemo(() => {
@@ -25,8 +25,6 @@ export default function MyTasks({
     return [...seen.entries()];
   }, [tasks]);
 
-  // CHANGED: every filter is applied one after another, then the result is sorted.
-  // Because this runs on every render, a priority or deadline change re-sorts and re-filters at once.
   const visible = useMemo(() => {
     const filtered = tasks
       .filter((t) => (filter === "pending" ? !t.completed : filter === "completed" ? t.completed : true))
@@ -95,7 +93,6 @@ export default function MyTasks({
               ))}
             </div>
 
-            {/* CHANGED: both dropdowns sit together, each with a visible label */}
             <div className="tasks-filters">
               <label className="filter-field">
                 Filter by priority

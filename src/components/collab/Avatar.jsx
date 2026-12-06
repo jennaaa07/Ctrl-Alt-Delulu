@@ -2,7 +2,6 @@ import { useState } from "react";
 
 const COLORS = ["#6366f1", "#8b5cf6", "#ec4899", "#f59e0b", "#10b981", "#0ea5e9", "#ef4444"];
 
-// A profile picture, or coloured initials when there is none
 export default function Avatar({ name, email, url, size = 36 }) {
   const [failed, setFailed] = useState(false);
   const label = (name || email || "?").trim();

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import * as groupService from "../services/groupService";
 
-// My workspaces and the invitations waiting for me
 export default function useGroupDirectory(userId) {
   const [groups, setGroups] = useState([]);
   const [invitations, setInvitations] = useState([]);

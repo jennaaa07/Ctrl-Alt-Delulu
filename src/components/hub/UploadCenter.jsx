@@ -3,11 +3,9 @@ import { CATEGORIES, DEFAULT_CATEGORY } from "../../constants/categories";
 import { validateFile } from "../../services/documentService";
 import { formatFileSize } from "../../utils/helpers";
 
-let nextId = 1; // simple id for each queued file
+let nextId = 1; 
 
 export default function UploadCenter({ onUpload }) {
-  // Each item: { id, file, category, status, progress, error }
-  // status: "queued" | "invalid" | "uploading" | "success" | "error"
   const [items, setItems] = useState([]);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -91,7 +89,7 @@ export default function UploadCenter({ onUpload }) {
           onClick={(e) => e.stopPropagation()}
           onChange={(e) => {
             addFiles(e.target.files);
-            e.target.value = ""; // lets the same file be chosen again later
+            e.target.value = ""; 
           }}
         />
       </div>

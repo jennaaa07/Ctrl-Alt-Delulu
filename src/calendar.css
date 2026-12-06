@@ -1,10 +1,8 @@
-/* ===== Deadline Calendar ===== */
 .dc-page { display: grid; gap: 20px; }
-.stat-icon.red { background: #fee2e2; } /* for the Overdue card */
+.stat-icon.red { background: #fee2e2; } 
 
 .dc-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 
-/* Colours used only on this page. High red, Medium orange, Low blue. */
 .dc-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
 .dc-pill.prio.high { background: #fee2e2; color: #b91c1c; }
 .dc-pill.prio.medium { background: #ffedd5; color: #c2410c; }
@@ -18,7 +16,6 @@
 .dc-notice.success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
 .dc-notice.error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
 
-/* ---------- Calendar ---------- */
 .dc-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 .dc-nav { display: flex; align-items: center; gap: 6px; }
 .dc-iconbtn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 1.1rem; }
@@ -69,7 +66,6 @@
 .dc-daytitle { flex: 1; font-weight: 600; min-width: 0; word-break: break-word; }
 .dc-dayempty { text-align: center; padding: 30px 0; }
 
-/* ---------- Task panel ---------- */
 .dc-datefilter { display: flex; align-items: center; gap: 10px; background: #eef2ff; color: #3730a3; padding: 8px 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 12px; }
 .dc-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 14px; }
 .dc-filters .btn { grid-column: 1 / -1; }
@@ -85,7 +81,6 @@
 .dc-due { color: var(--muted); }
 .dc-due.overdue { color: #b91c1c; font-weight: 600; }
 
-/* ---------- Add task form ---------- */
 .dc-form .tp-body { gap: 14px; }
 .dc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .dc-subform, .dc-subtasks { display: grid; gap: 8px; }
@@ -94,7 +89,6 @@
 .dc-subadd { display: flex; gap: 8px; }
 .dc-subadd input { flex: 1; }
 
-/* ---------- Drawer ---------- */
 .dc-drawer-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 60; display: flex; justify-content: flex-end; }
 .dc-drawer { width: min(440px, 100%); height: 100%; background: #fff; display: flex; flex-direction: column; box-shadow: -10px 0 40px rgba(15, 23, 42, 0.2); animation: dc-slide 0.2s ease; }
 @keyframes dc-slide { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -112,7 +106,6 @@
 .dc-subtext { flex: 1; text-align: left; background: none; border: none; font: inherit; cursor: text; padding: 2px 0; color: var(--text); word-break: break-word; }
 .dc-danger { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 16px; }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
   .dc-layout { grid-template-columns: 1fr; }
 }
@@ -123,7 +116,7 @@
 @media (max-width: 640px) {
   .dc-title { order: -1; flex-basis: 100%; }
   .dc-cell { min-height: 58px; padding: 4px; }
-  .dc-chips { display: none; }   /* phones show coloured dots instead of task names */
+  .dc-chips { display: none; }   
   .dc-dots { display: flex; }
   .dc-row { grid-template-columns: 1fr; }
   .dc-filters { grid-template-columns: 1fr 1fr; }

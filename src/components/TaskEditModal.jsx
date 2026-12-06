@@ -3,24 +3,19 @@ import "../tasks.css";
 
 const normalise = (title) => title.trim().toLowerCase();
 
-// task: the task being edited
-// siblingTitles: titles (lower-case) of the OTHER tasks of the same document
-// onSave(id, changes): saves to Supabase, rejects with an Error if it fails
 export default function TaskEditModal({ task, siblingTitles, onSave, onClose }) {
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description || "");
-  const [deadline, setDeadline] = useState(task.dueDate || ""); // "YYYY-MM-DD" or ""
+  const [deadline, setDeadline] = useState(task.dueDate || ""); 
   const [titleError, setTitleError] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const titleRef = useRef(null);
 
-  // Put the cursor in the title box when the window opens
   useEffect(() => {
     titleRef.current?.focus();
   }, []);
 
-  // Escape closes the window (not while saving). Also stops the page behind from scrolling.
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && !saving && onClose();
     document.addEventListener("keydown", onKey);
@@ -33,11 +28,10 @@ export default function TaskEditModal({ task, siblingTitles, onSave, onClose }) 
   }, [onClose, saving]);
 
   async function handleSubmit(e) {
-    e.preventDefault(); // stop the browser reloading the page
-    if (saving) return; // ignore a second click while saving
+    e.preventDefault(); 
+    if (saving) return; 
     setError("");
 
-    // ---- Validate ----
     const trimmed = title.trim();
     if (!trimmed) {
       setTitleError("Please enter a task title.");
@@ -58,24 +52,23 @@ export default function TaskEditModal({ task, siblingTitles, onSave, onClose }) 
     }
     setTitleError("");
 
-    // ---- Send ONLY what actually changed ----
     const changes = {};
     if (trimmed !== task.title) changes.title = trimmed;
     if (description.trim() !== (task.description || "")) changes.description = description.trim();
-    if (deadline !== (task.dueDate || "")) changes.deadline = deadline || null; // null = not specified
+    if (deadline !== (task.dueDate || "")) changes.deadline = deadline || null; 
 
     if (Object.keys(changes).length === 0) {
-      onClose(); // nothing changed, nothing to save
+      onClose(); 
       return;
     }
 
     setSaving(true);
     try {
       await onSave(task.id, changes);
-      onClose(); // success: the list has already been refreshed by the hook
+      onClose(); 
     } catch (err) {
       setError(err.message || "Could not save your changes. Please try again.");
-      setSaving(false); // stay open so the user keeps what they typed
+      setSaving(false); 
     }
   }
 

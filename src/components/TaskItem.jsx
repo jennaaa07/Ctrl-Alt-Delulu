@@ -1,22 +1,20 @@
 import { formatDate, daysUntil } from "../utils/helpers";
-import PrioritySelector from "./PrioritySelector"; // CHANGED
+import PrioritySelector from "./PrioritySelector"; 
 import "../tasks.css";
 
 const PRIORITY_VALUES = ["high", "medium", "low"];
 
-// CHANGED: two new optional props, onPriorityChange and priorityPending
 export default function TaskItem({ task, onToggle, onDelete, onEdit, onPriorityChange, priorityPending }) {
   const days = daysUntil(task.dueDate);
   const overdue = !task.completed && days !== null && days < 0;
 
-  // CHANGED: "High" -> "high". Anything unexpected is shown as "medium".
   const rawPriority = (task.priority || "").toLowerCase();
   const priority = PRIORITY_VALUES.includes(rawPriority) ? rawPriority : "medium";
 
   return (
     <div
       className={`task-item ${task.completed ? "done" : ""} ${
-        onPriorityChange ? `prio-${priority}` : "" // CHANGED: coloured edge stripe in My Tasks
+        onPriorityChange ? `prio-${priority}` : "" 
       }`}
     >
       <input
@@ -40,7 +38,6 @@ export default function TaskItem({ task, onToggle, onDelete, onEdit, onPriorityC
           </span>
         </div>
 
-        {/* CHANGED: change the priority without opening the Edit window */}
         {onPriorityChange && (
           <PrioritySelector
             value={priority}
@@ -56,7 +53,6 @@ export default function TaskItem({ task, onToggle, onDelete, onEdit, onPriorityC
         <span className={`badge st-${task.completed ? "completed" : task.status === "in_progress" ? "in_progress" : "pending"}`}>
           {task.completed ? "Completed" : task.status === "in_progress" ? "In Progress" : "Pending"}
         </span>
-        {/* CHANGED: the selector already shows the priority, so the badge is only used where there is no selector */}
         {!onPriorityChange && task.priority && (
           <span className={`badge ${task.priority.toLowerCase()}`}>{task.priority}</span>
         )}

@@ -9,32 +9,29 @@ import MyTasks from "./page/MyTasks";
 import AnalysisResult from "./page/AnalysisResult";
 import { useAuth } from "./context/AuthContext";
 import useDocuments from "./hooks/useDocuments";
-import useTasks from "./hooks/useTasks"; // CHANGED
-import DeadlineCalendar from "./page/DeadlineCalendar"; // CHANGED
-import GroupCollaboration from "./page/GroupCollaboration"; // CHANGED
-import GroupWorkspace from "./page/GroupWorkspace"; // CHANGED
-import useInvitationCount from "./hooks/useInvitationCount"; // CHANGED
+import useTasks from "./hooks/useTasks"; 
+import DeadlineCalendar from "./page/DeadlineCalendar"; 
+import GroupCollaboration from "./page/GroupCollaboration"; 
+import GroupWorkspace from "./page/GroupWorkspace"; 
+import useInvitationCount from "./hooks/useInvitationCount"; 
 
 export default function App() {
   const { user, signOut } = useAuth();
   const docs = useDocuments(user?.id);
-  const taskStore = useTasks(user?.id); // CHANGED: tasks now live in Supabase
+  const taskStore = useTasks(user?.id); 
   const [menuOpen, setMenuOpen] = useState(false);
-  const invites = useInvitationCount(user?.id); // CHANGED
+  const invites = useInvitationCount(user?.id); 
 
-  // CHANGED: attach each task's document name so pages can show which assignment it belongs to
-  const tasks = useMemo(() => {
+    const tasks = useMemo(() => {
     const names = new Map(docs.documents.map((d) => [d.id, d.name]));
     return taskStore.tasks.map((t) => ({ ...t, documentName: names.get(t.documentId) || "" }));
   }, [taskStore.tasks, docs.documents]);
 
-  // Deleting a document also deletes its tasks in the database (ON DELETE CASCADE)
   const removeDocument = async (doc) => {
     await docs.removeDocument(doc);
-    taskStore.dropDocumentTasks(doc.id); // CHANGED
+    taskStore.dropDocumentTasks(doc.id); 
   };
 
-  // Adapters so the existing Upload Document and My Documents pages keep working
   const addDocumentLegacy = (file, details) =>
     docs.uploadDocument(file, { category: details.type, course: details.course });
 
@@ -90,8 +87,8 @@ export default function App() {
               element={
                 <MyDocuments
                   documents={docs.documents}
-                  tasks={tasks} /* CHANGED */
-                  onAddTasks={taskStore.addTasks} /* CHANGED */
+                  tasks={tasks}
+                  onAddTasks={taskStore.addTasks} 
                   onDeleteDocument={deleteDocumentLegacy}
                 />
               }
@@ -101,9 +98,9 @@ export default function App() {
               element={
                 <MyTasks
                   tasks={tasks}
-                  loading={taskStore.loading} /* CHANGED */
-                  error={taskStore.error} /* CHANGED */
-                  onClearError={taskStore.clearError} /* CHANGED */
+                  loading={taskStore.loading} 
+                  error={taskStore.error} 
+                  onClearError={taskStore.clearError} 
                   onToggleTask={taskStore.toggleTask}
                   onDeleteTask={taskStore.deleteTask}
                   onEditTask={taskStore.editTask}

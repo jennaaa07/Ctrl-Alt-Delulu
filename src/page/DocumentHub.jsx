@@ -20,16 +20,13 @@ export default function DocumentHub({
   const [previewId, setPreviewId] = useState(null);
   const [notice, setNotice] = useState("");
 
-  // Every summary number is calculated from the user's real documents
   const analysedCount = documents.filter((d) => d.status === DOCUMENT_STATUS.ANALYSED).length;
   const totalBytes = documents.reduce((sum, d) => sum + d.size, 0);
   const show = (value) => (loading ? "…" : value);
   const navigate = useNavigate();
 
-  // Look the document up by id so the preview always shows the latest data
   const previewDoc = documents.find((d) => d.id === previewId) || null;
 
-  // Runs an action and shows any error in a banner instead of crashing
   async function safely(action) {
     setNotice("");
     try {

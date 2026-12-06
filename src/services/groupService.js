@@ -6,7 +6,7 @@ function explain(error, fallback) {
     return "The Group Collaboration database setup is missing. Run the SQL migration in Supabase first.";
   }
   if (error?.code === "23505") return "A workspace already exists for this document.";
-  return msg || fallback; // messages raised by the database functions are already readable
+  return msg || fallback; 
 }
 
 async function rpc(name, args) {
@@ -20,7 +20,6 @@ async function readFunctionError(error) {
     const body = await error.context.json();
     if (body?.error) return body.error;
   } catch {
-    /* fall through */
   }
   return error.message || "Could not send the invitation emails.";
 }
@@ -36,14 +35,11 @@ export const declineInvitation = (id) => rpc("decline_invitation", { p_invitatio
 export const revokeInvitation = (id) => rpc("revoke_invitation", { p_invitation_id: id });
 export const importGroupTasks = (groupId) => rpc("import_group_tasks", { p_group_id: groupId });
 
-// The invite link the owner can share by hand if the email doesn't arrive
 export async function getInviteLink(invitationId) {
   const token = await rpc("get_invitation_token", { p_invitation_id: invitationId });
   return `${window.location.origin}/collaboration?invite=${token}`;
 }
 
-// 1) saves the invitations in the database, 2) asks the Edge Function to email them.
-// Returns one row per address, including whether its email went out.
 export async function inviteMembers(groupId, emails) {
   const results = await rpc("invite_members", { p_group_id: groupId, p_emails: emails });
 
@@ -66,7 +62,6 @@ export async function inviteMembers(groupId, emails) {
   }));
 }
 
-// The owner removes someone, or a member removes themselves (the database decides who is allowed)
 export async function removeMember(groupId, userId) {
   const { data, error } = await supabase
     .from("group_members")

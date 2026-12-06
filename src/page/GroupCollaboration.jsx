@@ -11,7 +11,7 @@ export default function GroupCollaboration({ documents, onInvitationsChanged }) 
   const { user } = useAuth();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const inviteToken = params.get("invite"); // the link from the email
+  const inviteToken = params.get("invite"); 
   const directory = useGroupDirectory(user?.id);
 
   const [showCreate, setShowCreate] = useState(false);
@@ -23,7 +23,6 @@ export default function GroupCollaboration({ documents, onInvitationsChanged }) 
     return () => clearTimeout(timer);
   }, [notice]);
 
-  // Analysed documents that don't have a workspace yet
   const shareable = useMemo(() => {
     const used = new Set(directory.groups.map((g) => g.documentId));
     return documents.filter((d) => d.status === "analysed" && !used.has(d.id));
@@ -54,12 +53,11 @@ export default function GroupCollaboration({ documents, onInvitationsChanged }) 
       {notice && <div className={`cb-notice ${notice.type}`} role="status" aria-live="polite">{notice.text}</div>}
       {directory.error && <div className="banner error"><span>{directory.error}</span></div>}
 
-      {/* The link from the email */}
       {inviteToken && (
         <InviteLinkCard
           token={inviteToken}
           onAccepted={(groupId) => {
-            setParams({}); // remove ?invite= from the address
+            setParams({}); 
             directory.reload();
             onInvitationsChanged?.();
             navigate(`/collaboration/${groupId}`);
@@ -72,7 +70,6 @@ export default function GroupCollaboration({ documents, onInvitationsChanged }) 
         />
       )}
 
-      {/* Invitations waiting for me */}
       {directory.invitations.length > 0 && (
         <section className="card cb-pending">
           <h2>Invitations for you ({directory.invitations.length})</h2>
@@ -148,7 +145,6 @@ export default function GroupCollaboration({ documents, onInvitationsChanged }) 
   );
 }
 
-/* ---- The card shown when someone opens the emailed link ---- */
 function InviteLinkCard({ token, onAccepted, onDone }) {
   const [state, setState] = useState({ loading: true, data: null, error: "" });
   const [busy, setBusy] = useState(false);
@@ -221,7 +217,6 @@ function InviteLinkCard({ token, onAccepted, onDone }) {
   );
 }
 
-/* ---- Pick one of my analysed documents to turn into a workspace ---- */
 function CreateWorkspaceModal({ documents, onCreate, onClose }) {
   const [documentId, setDocumentId] = useState(documents[0]?.id || "");
   const [name, setName] = useState(documents[0]?.name || "");

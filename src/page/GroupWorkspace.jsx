@@ -5,7 +5,7 @@ import InviteModal from "../components/collab/InviteModal";
 import MemberList from "../components/collab/MemberList";
 import TaskBoard from "../components/collab/TaskBoard";
 import CommentsPanel from "../components/collab/CommentsPanel";
-import { ResultView } from "../page/AnalysisResult"; // the same requirements view you already have
+import { ResultView } from "../page/AnalysisResult"; 
 import useGroupWorkspace from "../hooks/useGroupWorkspace";
 import { useAuth } from "../context/AuthContext";
 import { readStoredAnalysis } from "../utils/analysisParser";
@@ -45,7 +45,6 @@ export default function GroupWorkspace() {
     [workspace]
   );
 
-  // Add "updated by <name>" to each task
   const tasks = useMemo(
     () => ws.tasks.map((t) => ({ ...t, updatedByName: memberById.get(t.updatedBy)?.name || "" })),
     [ws.tasks, memberById]
@@ -53,7 +52,6 @@ export default function GroupWorkspace() {
   const done = tasks.filter((t) => t.status === "completed").length;
   const percent = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
 
-  // Runs an action and shows a success or error message. Returns true if it worked.
   async function run(action, successText) {
     try {
       await action();

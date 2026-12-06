@@ -30,7 +30,7 @@ export default function AuthGate({ children }) {
     return <div className="auth-wrap"><p className="muted">Loading…</p></div>;
   }
 
-  if (user) return children; // logged in: show the app
+  if (user) return children; 
 
   async function handleSubmit(e) {
     e.preventDefault();

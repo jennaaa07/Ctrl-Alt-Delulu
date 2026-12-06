@@ -8,7 +8,6 @@ export default function DocumentPreview({ doc, onClose, onChangeCategory }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
-  // Ask Supabase for a temporary private link to the PDF
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -20,7 +19,6 @@ export default function DocumentPreview({ doc, onClose, onChangeCategory }) {
     return () => { cancelled = true; };
   }, [doc.storagePath]);
 
-  // Close with the Escape key and stop the page behind from scrolling
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);

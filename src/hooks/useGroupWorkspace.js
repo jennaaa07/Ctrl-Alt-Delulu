@@ -18,7 +18,6 @@ export default function useGroupWorkspace(groupId) {
   const loadTasks = useCallback(async () => setTasks(await content.listGroupTasks(groupId)), [groupId]);
   const loadComments = useCallback(async () => setComments(await content.listComments(groupId)), [groupId]);
 
-  // silent = a background refresh that shouldn't flash the loading screen
   const reloadAll = useCallback(
     async (silent = false) => {
       if (!silent) setLoading(true);
@@ -26,7 +25,6 @@ export default function useGroupWorkspace(groupId) {
         await Promise.all([loadWorkspace(), loadTasks(), loadComments()]);
         setError("");
       } catch (err) {
-        // A failed background refresh keeps what is on screen, unless access was lost
         if (!silent || /access/i.test(err.message)) setError(err.message);
       } finally {
         setLoading(false);
@@ -37,7 +35,6 @@ export default function useGroupWorkspace(groupId) {
   useEffect(() => {
     reloadAll(false);
 
-    // Live updates: when anyone changes a task, comment or the member list, reload that part
     const channel = supabase
       .channel(`group-${groupId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "group_tasks", filter: `group_id=eq.${groupId}` },
@@ -59,7 +56,6 @@ export default function useGroupWorkspace(groupId) {
     };
   }, [groupId, reloadAll, loadTasks, loadComments, loadWorkspace]);
 
-  // Every action below THROWS on failure so the page can show the message
   const invite = async (emails) => {
     const results = await groupService.inviteMembers(groupId, emails);
     await loadWorkspace();

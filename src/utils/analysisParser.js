@@ -1,9 +1,3 @@
-/* =====================================================================
-   Reads the AI analysis and turns it into one predictable shape.
-   Used by both the My Documents page and the Analysis page.
-   Missing values stay empty: nothing is ever invented.
-   ===================================================================== */
-
 const NOT_A_VALUE = /^(not specified|n\/a|none|null|unknown|-+)$/i;
 
 const isBlank = (v) =>
@@ -12,7 +6,6 @@ const isBlank = (v) =>
   (typeof v === "string" && v.trim() === "") ||
   (Array.isArray(v) && v.length === 0);
 
-// First non-empty value among several possible key names
 function pick(obj, keys) {
   if (!obj || typeof obj !== "object") return undefined;
   for (const key of keys) {
@@ -21,7 +14,6 @@ function pick(obj, keys) {
   return undefined;
 }
 
-// A trimmed string, or undefined (also for "N/A", "Not specified"...)
 function cleanText(v) {
   if (typeof v === "number") return String(v);
   if (typeof v !== "string") return undefined;
@@ -29,7 +21,6 @@ function cleanText(v) {
   return text && !NOT_A_VALUE.test(text) ? text : undefined;
 }
 
-// One list item can be text or an object like { criterion, marks }
 function itemText(item) {
   if (item === null || item === undefined) return "";
   if (typeof item === "string" || typeof item === "number") return String(item).trim();
@@ -45,7 +36,6 @@ function itemText(item) {
   return "";
 }
 
-// Anything list-like -> array of clean strings
 function toList(v) {
   if (isBlank(v)) return [];
   if (Array.isArray(v)) return v.map(itemText).filter(Boolean);
@@ -63,13 +53,11 @@ function toList(v) {
   return [];
 }
 
-// Reads text that may be JSON, possibly wrapped in ```json fences
 function parseJsonText(text) {
   const cleaned = text.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
   try {
     return JSON.parse(cleaned);
   } catch {
-    /* try the fallback below */
   }
   const start = cleaned.indexOf("{");
   const end = cleaned.lastIndexOf("}");
@@ -77,7 +65,6 @@ function parseJsonText(text) {
     try {
       return JSON.parse(cleaned.slice(start, end + 1));
     } catch {
-      /* give up */
     }
   }
   return null;
@@ -89,7 +76,6 @@ const KNOWN_KEYS = [
   "learningObjectives", "submission_details", "assessment_information", "title", "document_title",
 ];
 
-// Finds the real analysis object inside wrappers like { data: {...} } or JSON text
 function unwrap(raw) {
   let value = raw;
   for (let i = 0; i < 4; i++) {
@@ -103,7 +89,7 @@ function unwrap(raw) {
     if (errorText) throw new Error(errorText);
     if (value.success === false) throw new Error(value.message || "The analysis failed.");
 
-    if (KNOWN_KEYS.some((key) => !isBlank(value[key]))) return value; // found it
+    if (KNOWN_KEYS.some((key) => !isBlank(value[key]))) return value; 
     const inner = value.analysis ?? value.result ?? value.data ?? value.analysis_result;
     if (isBlank(inner)) return value;
     value = inner;
@@ -154,7 +140,6 @@ function readAssessment(data) {
   };
 }
 
-// The one shape the Analysis page displays
 export function normalizeAnalysis(raw) {
   const data = unwrap(raw);
   if (!data) return null;
@@ -181,25 +166,19 @@ export function normalizeAnalysis(raw) {
   };
 }
 
-// True if the normalised analysis contains at least one real value
 export const hasContent = (a) =>
   Boolean(a) && Object.values(a).some((v) => (Array.isArray(v) ? v.length > 0 : Boolean(v)));
 
-// Reads the SAVED result (the analysis_result JSONB column). Returns null if
-// nothing valid is saved. It never calls the AI.
 export function readStoredAnalysis(row) {
   if (!row || isBlank(row.analysis_result)) return null;
   try {
     const result = normalizeAnalysis(row.analysis_result);
     return hasContent(result) ? result : null;
   } catch {
-    return null; // e.g. the saved JSON only contains an error message
+    return null; 
   }
 }
 
-// Should My Documents show the "View Analysis" button for this document?
-//  - status "analysed"                       -> yes
-//  - any other status (pending, failed, ...) -> only if a valid saved result exists
 export function canViewAnalysis(doc) {
   if (!doc) return false;
   const status = doc.status ?? doc.analysis_status;
@@ -207,8 +186,6 @@ export function canViewAnalysis(doc) {
   return Boolean(readStoredAnalysis({ analysis_result: doc.analysisResult ?? doc.analysis_result }));
 }
 
-// Should the "Extract tasks" button be enabled for this document?
-// Only for successfully analysed documents that really have a saved result.
 export function canExtractTasks(doc) {
   if (!doc) return false;
   const status = doc.status ?? doc.analysis_status;

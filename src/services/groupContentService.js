@@ -8,7 +8,7 @@ const toTask = (row) => ({
   groupId: row.group_id,
   title: row.title,
   description: row.description || "",
-  deadline: row.deadline || "", // "YYYY-MM-DD" or ""
+  deadline: row.deadline || "", 
   priority: row.priority,
   status: row.status,
   createdBy: row.created_by,

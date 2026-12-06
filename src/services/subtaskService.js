@@ -20,7 +20,6 @@ function explain(error, fallback) {
   return msg || fallback;
 }
 
-// All subtasks of the signed-in user (row-level security filters them)
 export async function listSubtasks() {
   const { data, error } = await supabase
     .from("subtasks")
@@ -42,7 +41,6 @@ export async function addSubtasks(taskId, titles, startPosition = 0) {
   return data.map(toSubtask);
 }
 
-// changes: { title } and/or { completed }
 export async function updateSubtask(id, changes) {
   const payload = {};
   if ("title" in changes) {

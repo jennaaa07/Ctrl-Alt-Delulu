@@ -14,7 +14,7 @@ export default function CommentsPanel({ comments, memberById, isOwner, myUserId,
     e.preventDefault();
     if (!text.trim() || busy) return;
     setBusy(true);
-    const ok = await onAdd(kind, text); // true when it worked
+    const ok = await onAdd(kind, text); 
     if (ok) setText("");
     setBusy(false);
   }

@@ -6,10 +6,10 @@ const links = [
   { to: "/calendar", label: "Deadline Calendar", icon: "🗓️" }, 
   { to: "/documents", label: "My Documents", icon: "📄" },
   { to: "/tasks", label: "My Tasks", icon: "✅" },
-  { to: "/collaboration", label: "Group Collaboration", icon: "👥" }, // CHANGED
+  { to: "/collaboration", label: "Group Collaboration", icon: "👥" }, 
 ];
 
-export default function Sidebar({ isOpen, onClose, userEmail, onSignOut, badges = {} }) { // CHANGED
+export default function Sidebar({ isOpen, onClose, userEmail, onSignOut, badges = {} }) { 
   return (
     <>
       {isOpen && <div className="overlay" onClick={onClose} />}

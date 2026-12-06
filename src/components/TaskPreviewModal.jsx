@@ -8,22 +8,18 @@ import "../tasks.css";
 const normalise = (title) => title.trim().toLowerCase();
 
 export default function TaskPreviewModal({ doc, existingTasks, onSave, onClose }) {
-  // phase: "loading" | "preview" | "empty" | "error" | "saving" | "done"
   const [phase, setPhase] = useState("loading");
   const [drafts, setDrafts] = useState([]);
   const [error, setError] = useState("");
   const [saveError, setSaveError] = useState("");
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
-  const savingRef = useRef(false); // blocks a second click while saving
-
-  // Titles that are already in My Tasks for THIS document
+  const savingRef = useRef(false); 
   const existingTitles = useMemo(
     () => new Set(existingTasks.filter((t) => t.documentId === doc.id).map((t) => normalise(t.title))),
     [existingTasks, doc.id]
   );
 
-  // Ask the AI for suggestions when the modal opens (or when "Try again" is pressed)
   useEffect(() => {
     let ignore = false;
     setPhase("loading");
@@ -53,11 +49,8 @@ export default function TaskPreviewModal({ doc, existingTasks, onSave, onClose }
     return () => {
       ignore = true;
     };
-    // existingTitles is read once per run on purpose: we don't want to regenerate when it changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doc.id, attempt]);
+    }, [doc.id, attempt]);
 
-  // Escape closes the window (but not while saving). Also stops the page behind from scrolling.
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && phase !== "saving" && onClose();
     document.addEventListener("keydown", onKey);
@@ -87,7 +80,7 @@ export default function TaskPreviewModal({ doc, existingTasks, onSave, onClose }
       setPhase("done");
     } catch (err) {
       setSaveError(err.message || "Could not save the tasks.");
-      setPhase("preview"); // keep the user's selection so they can try again
+      setPhase("preview"); 
       savingRef.current = false;
     }
   }

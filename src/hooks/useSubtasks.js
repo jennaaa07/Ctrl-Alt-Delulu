@@ -22,7 +22,6 @@ export default function useSubtasks(userId) {
     reload();
   }, [reload]);
 
-  // taskId -> its subtasks in order
   const byTask = useMemo(() => {
     const map = new Map();
     subtasks.forEach((s) => {
@@ -33,7 +32,6 @@ export default function useSubtasks(userId) {
     return map;
   }, [subtasks]);
 
-  // All the functions below THROW on failure, so the screen that calls them can show the message
   async function addSubtasks(taskId, titles) {
     const start = byTask.get(taskId)?.length || 0;
     const added = await subtaskService.addSubtasks(taskId, titles, start);
@@ -50,7 +48,6 @@ export default function useSubtasks(userId) {
     setSubtasks((prev) => prev.filter((s) => s.id !== id));
   }
 
-  // The tick appears instantly and is undone if saving fails
   async function toggleSubtask(id) {
     const subtask = subtasks.find((s) => s.id === id);
     if (!subtask) return;

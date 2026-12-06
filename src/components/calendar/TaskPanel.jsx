@@ -10,7 +10,7 @@ export default function TaskPanel({
   const [category, setCategory] = useState("all");
   const [priority, setPriority] = useState("all");
   const [status, setStatus] = useState("all");
-  const [sortDir, setSortDir] = useState("asc"); // nearest deadline first
+  const [sortDir, setSortDir] = useState("asc"); 
 
   const visible = useMemo(() => {
     const text = search.trim().toLowerCase();
@@ -26,7 +26,7 @@ export default function TaskPanel({
 
     return list.sort((a, b) => {
       if (!a.dueDate && !b.dueDate) return a.title.localeCompare(b.title);
-      if (!a.dueDate) return 1; // tasks without a date go last
+      if (!a.dueDate) return 1;
       if (!b.dueDate) return -1;
       if (a.dueDate !== b.dueDate) {
         const earlier = a.dueDate < b.dueDate ? -1 : 1;
