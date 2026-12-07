@@ -14,7 +14,7 @@ input[type="email"]:focus, input[type="password"]:focus { outline: 2px solid #c7
 .signout-btn { background: rgba(255, 255, 255, 0.1); color: #fff; border: none; border-radius: 8px; padding: 8px; cursor: pointer; font: inherit; font-weight: 600; }
 .signout-btn:hover { background: rgba(255, 255, 255, 0.18); }
 
-.hub-hero { background: linear-gradient(120deg, #4f46e5, #7c3aed); color: #fff; border-radius: var(--radius); padding: 28px; box-shadow: 0 10px 30px rgba(79, 70, 229, 0.25); }
+.hub-hero { background: linear-gradient(120deg, #11212D, #4A5C6A); color: #fff; border-radius: var(--radius); padding: 28px; box-shadow: 0 10px 30px rgba(79, 70, 229, 0.25); }
 .hub-hero h1 { color: #fff; }
 .hub-hero p { color: #e0e7ff; }
 .hub-stats { grid-template-columns: repeat(3, 1fr); margin-top: 20px; }

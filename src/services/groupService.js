@@ -3,7 +3,7 @@ import { supabase } from "../lib/supabaseClient";
 function explain(error, fallback) {
   const msg = error?.message || "";
   if (error?.code === "PGRST202" || error?.code === "42883" || /could not find the function/i.test(msg)) {
-    return "The Group Collaboration database setup is missing. Run the SQL migration in Supabase first.";
+    return "The Smart Task Breakdown database setup is missing. Run the SQL migration in Supabase first.";
   }
   if (error?.code === "23505") return "A workspace already exists for this document.";
   return msg || fallback; 
@@ -26,7 +26,17 @@ async function readFunctionError(error) {
 
 export const listMyGroups = () => rpc("list_my_groups");
 export const listMyInvitations = () => rpc("my_pending_invitations");
-export const createGroup = (documentId, name) => rpc("create_group", { p_document_id: documentId, p_name: name });
+export const createGroup = ({ name, assignmentName, description, documentId, requestId }) =>
+  rpc("create_group", {
+    p_name: name,
+    p_assignment_name: assignmentName,
+    p_description: description || null,
+    p_document_id: documentId || null,
+    p_request_id: requestId,
+  });
+
+export const attachDocument = (groupId, documentId) =>
+  rpc("attach_group_document", { p_group_id: groupId, p_document_id: documentId });
 export const getWorkspace = (groupId) => rpc("get_group_workspace", { p_group_id: groupId });
 export const previewInvitation = (token) => rpc("preview_invitation", { p_token: token });
 export const acceptInvitation = ({ id = null, token = null }) =>

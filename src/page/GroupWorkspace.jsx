@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Avatar from "../components/collab/Avatar";
 import InviteModal from "../components/collab/InviteModal";
 import MemberList from "../components/collab/MemberList";
 import TaskBoard from "../components/collab/TaskBoard";
 import CommentsPanel from "../components/collab/CommentsPanel";
-import { ResultView } from "../page/AnalysisResult"; 
+import { ResultView } from "../page/AnalysisResult"; // the same requirements view you already have
 import useGroupWorkspace from "../hooks/useGroupWorkspace";
 import { useAuth } from "../context/AuthContext";
 import { readStoredAnalysis } from "../utils/analysisParser";
 import * as groupService from "../services/groupService";
+import WorkloadDashboard from "../components/collab/WorkloadDashboard"; // CHANGED
 import "../collab.css";
 
 const TABS = [
@@ -19,19 +20,30 @@ const TABS = [
   ["members", "👥 Members"],
 ];
 
-export default function GroupWorkspace() {
+export default function GroupWorkspace({ documents = [] }) { // CHANGED: documents prop
   const { groupId } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const justCreated = location.state?.created === true; // CHANGED
   const ws = useGroupWorkspace(groupId);
 
-  const [tab, setTab] = useState("requirements");
+  // CHANGED: right after creating, open the Members tab and show a success message
+  const [tab, setTab] = useState(justCreated ? "members" : "requirements");
   const [showInvite, setShowInvite] = useState(false);
-  const [notice, setNotice] = useState(null);
+  const [notice, setNotice] = useState(
+    justCreated ? { type: "success", text: "Workspace created! Invite your groupmates with their Gmail addresses." } : null
+  );
+
+  // CHANGED: forget the "created" flag so a page refresh doesn't repeat the message
+  useEffect(() => {
+    if (justCreated) navigate(location.pathname, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!notice) return undefined;
-    const timer = setTimeout(() => setNotice(null), 5000);
+    const timer = setTimeout(() => setNotice(null), 6000);
     return () => clearTimeout(timer);
   }, [notice]);
 
@@ -39,6 +51,7 @@ export default function GroupWorkspace() {
   const members = useMemo(() => workspace?.members || [], [workspace]);
   const memberById = useMemo(() => new Map(members.map((m) => [m.userId, m])), [members]);
   const isOwner = workspace?.myRole === "owner";
+  const hasDocument = Boolean(workspace?.assignment.documentId);
 
   const analysis = useMemo(
     () => (workspace ? readStoredAnalysis({ analysis_result: workspace.assignment.analysisResult }) : null),
@@ -84,7 +97,7 @@ export default function GroupWorkspace() {
   if (ws.error && !workspace) {
     return (
       <div className="cb-page">
-        <Link to="/collaboration" className="btn secondary">← Back to Group Collaboration</Link>
+        <Link to="/collaboration" className="btn secondary">← Back to Smart Task Breakdown</Link>
         <div className="card cb-denied">
           <div style={{ fontSize: "2.2rem" }}>🔒</div>
           <h2>Workspace unavailable</h2>
@@ -96,10 +109,12 @@ export default function GroupWorkspace() {
 
   if (!workspace) return null;
 
+  const { assignment } = workspace;
+
   return (
     <div className="cb-page">
       <div className="cb-topbar">
-        <Link to="/collaboration" className="btn secondary">← Back to Group Collaboration</Link>
+        <Link to="/collaboration" className="btn secondary">← Back to Smart Task Breakdown</Link>
         <div className="cb-topbar-right">
           <span className="muted small">
             {ws.updatedAt ? `Updated ${ws.updatedAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : ""}
@@ -115,7 +130,7 @@ export default function GroupWorkspace() {
         <div className="an-hero-icon">👥</div>
         <div className="an-hero-text">
           <h1>{workspace.group.name}</h1>
-          <p>📄 {workspace.assignment.name}</p>
+          <p>📄 {assignment.name}</p>
           <div className="cb-avatars">
             {members.slice(0, 6).map((m) => (
               <span key={m.userId} title={m.name || m.email}><Avatar name={m.name} email={m.email} url={m.avatarUrl} size={30} /></span>
@@ -128,6 +143,20 @@ export default function GroupWorkspace() {
           <button className="btn cb-hero-btn" onClick={() => setShowInvite(true)}>+ Invite groupmates</button>
         )}
       </div>
+
+      {/* CHANGED: assignment details, always visible */}
+      <section className="card cb-assignment">
+        <h2>Assignment details</h2>
+        <div><strong>{assignment.name}</strong></div>
+        {assignment.description ? (
+          <p className="cb-desc">{assignment.description}</p>
+        ) : (
+          <p className="muted">No description added.</p>
+        )}
+        <p className="muted small">
+          {hasDocument ? `📎 Analysed document shared: ${assignment.documentName}` : "No analysed document attached yet."}
+        </p>
+      </section>
 
       <div className="card cb-progress">
         <div className="cb-progress-top">
@@ -150,27 +179,81 @@ export default function GroupWorkspace() {
 
       {tab === "requirements" &&
         (analysis ? (
-          <ResultView doc={{ file_name: workspace.assignment.name, category: workspace.assignment.category }} analysis={analysis} />
+          <ResultView
+            doc={{ file_name: assignment.documentName || assignment.name, category: assignment.category }}
+            analysis={analysis}
+          />
         ) : (
+          // CHANGED: workspaces can exist without an analysed document
           <div className="card cb-denied">
-            <p className="muted">The analysis for this assignment isn't available right now.</p>
+            <div style={{ fontSize: "2rem" }}>📋</div>
+            <h2>No analysed requirements yet</h2>
+            {isOwner ? (
+              <AttachDocument
+                documents={documents}
+                onAttach={(documentId) => run(() => ws.attachDocument(documentId), "Document attached. Everyone can now see its analysis.")}
+              />
+            ) : (
+              <p className="muted">The owner hasn't shared an analysed document yet.</p>
+            )}
           </div>
         ))}
 
-      {tab === "tasks" && (
-        <TaskBoard
-          tasks={tasks}
-          isOwner={isOwner}
-          myUserId={user?.id}
-          onAdd={(fields) => run(() => ws.addTask(fields), "Task added.")}
-          onUpdate={(id, changes) => run(() => ws.updateTask(id, changes))}
-          onDelete={(task) => run(() => ws.deleteTask(task.id), "Task deleted.")}
-          onImport={async () => {
-            let count = 0;
-            const ok = await run(async () => { count = await ws.importTasks(); });
-            if (ok) setNotice({ type: "success", text: count > 0 ? `${count} task${count === 1 ? "" : "s"} imported.` : "Nothing new to import." });
-          }}
-        />
+            {tab === "tasks" && (
+        <>
+          {/* CHANGED: everyone sees everyone's workload */}
+          <WorkloadDashboard tasks={tasks} members={members} />
+
+          <TaskBoard
+            tasks={tasks}
+            members={members}
+            isOwner={isOwner}
+            canImport={isOwner && hasDocument}
+            myUserId={user?.id}
+            onAdd={(fields) => run(() => ws.addTask(fields), "Task added.")}
+            onUpdate={(id, changes) => run(() => ws.updateTask(id, changes))}
+            onDelete={(task) => run(() => ws.deleteTask(task.id), "Task deleted.")}
+            onAssign={(taskId, memberId) => run(() => ws.assignTask(taskId, memberId), "Task reassigned.")}
+            onImport={async () => {
+              let result = null;
+              const ok = await run(async () => { result = await ws.importTasks(); });
+              if (!ok || !result) return;
+              if (result.available === 0) {
+                setNotice({ type: "error", text: "No extracted tasks found for this document. Open My Documents, click Extract tasks, then import again." });
+              } else if (result.imported === 0) {
+                setNotice({ type: "success", text: `All ${result.available} tasks are already in this workspace.` });
+              } else {
+                setNotice({
+                  type: "success",
+                  text: `${result.imported} task${result.imported === 1 ? "" : "s"} imported${result.skipped ? ` (${result.skipped} already there)` : ""}. Use AI Task Distribution to share them out.`,
+                });
+              }
+            }}
+            onDistribute={async (options) => {
+              try {
+                const report = await ws.distribute(options);
+                setNotice({ type: "success", text: report.message });
+                return report;
+              } catch (err) {
+                setNotice({
+                  type: "error",
+                  text: options?.useAi === false ? err.message : `${err.message} You can try again, or use "Distribute evenly (no AI)".`,
+                });
+                return null;
+              }
+            }}
+            onRebalance={async () => {
+              try {
+                const report = await ws.rebalance();
+                setNotice({ type: "success", text: report.message });
+                return report;
+              } catch (err) {
+                setNotice({ type: "error", text: err.message });
+                return null;
+              }
+            }}
+          />
+        </>
       )}
 
       {tab === "discussion" && (
@@ -225,6 +308,41 @@ export default function GroupWorkspace() {
           onClose={() => setShowInvite(false)}
         />
       )}
+    </div>
+  );
+}
+
+// CHANGED: lets the owner attach one of their analysed documents later
+function AttachDocument({ documents, onAttach }) {
+  const options = documents.filter((d) => d.status === "analysed");
+  const [documentId, setDocumentId] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  if (options.length === 0) {
+    return (
+      <p className="muted">
+        Analyse a document in <Link to="/documents">My Documents</Link>, then attach it here to share its requirements with the group.
+      </p>
+    );
+  }
+
+  return (
+    <div className="cb-attach">
+      <select value={documentId} onChange={(e) => setDocumentId(e.target.value)} disabled={busy} aria-label="Analysed document to attach">
+        <option value="">Choose an analysed document…</option>
+        {options.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+      </select>
+      <button
+        className="btn primary"
+        disabled={!documentId || busy}
+        onClick={async () => {
+          setBusy(true);
+          await onAttach(documentId);
+          setBusy(false);
+        }}
+      >
+        {busy ? "Attaching…" : "Attach document"}
+      </button>
     </div>
   );
 }

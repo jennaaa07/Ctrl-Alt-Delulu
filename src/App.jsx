@@ -133,7 +133,7 @@ export default function App() {
             />
             <Route 
               path="/collaboration/:groupId" 
-              element={<GroupWorkspace />} 
+              element={<GroupWorkspace documents={docs.documents}/>} 
             />
           
           </Routes>

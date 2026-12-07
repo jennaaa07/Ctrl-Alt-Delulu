@@ -34,7 +34,7 @@
 
 .an-hero {
   display: flex; align-items: center; gap: 16px; color: #fff;
-  background: linear-gradient(120deg, #4f46e5, #7c3aed);
+  background: linear-gradient(120deg, #7c3aed, #8EB1D1);
   border-radius: var(--radius); padding: 24px;
   box-shadow: 0 10px 30px rgba(79, 70, 229, 0.25);
 }

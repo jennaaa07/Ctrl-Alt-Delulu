@@ -6,7 +6,7 @@ const links = [
   { to: "/calendar", label: "Deadline Calendar", icon: "🗓️" }, 
   { to: "/documents", label: "My Documents", icon: "📄" },
   { to: "/tasks", label: "My Tasks", icon: "✅" },
-  { to: "/collaboration", label: "Group Collaboration", icon: "👥" }, 
+  { to: "/collaboration", label: "Smart Task Breakdown", icon: "👥" }, 
 ];
 
 export default function Sidebar({ isOpen, onClose, userEmail, onSignOut, badges = {} }) { 

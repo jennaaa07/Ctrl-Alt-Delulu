@@ -1,12 +1,12 @@
 :root {
-  --primary: #4f46e5;
-  --primary-dark: #4338ca;
-  --bg: #f4f6fb;
+  --primary: #253745;
+  --primary-dark: #9BA8AB;
+  --bg: #F2F1EE;
   --card: #ffffff;
-  --text: #1e293b;
+  --text: #11212D;
   --muted: #64748b;
   --border: #e2e8f0;
-  --sidebar: #1e1b4b;
+  --sidebar: #4A5C6A;
   --radius: 14px;
 }
 
@@ -32,16 +32,16 @@ a { color: var(--primary); text-decoration: none; font-weight: 500; }
 
 .sidebar {
   position: fixed; top: 0; left: 0; bottom: 0; width: 250px;
-  background: var(--sidebar); color: #fff;
+  background: var(--sidebar); color: #06141B;
   padding: 24px 16px; display: flex; flex-direction: column;
   z-index: 30; transition: transform 0.25s ease;
 }
 .brand { font-size: 1.3rem; font-weight: 700; margin-bottom: 32px; padding: 0 8px; }
-.brand span { color: #a5b4fc; }
+.brand span { color: #06141B; }
 .nav-link {
   display: flex; gap: 12px; align-items: center;
   padding: 12px 14px; border-radius: 10px; margin-bottom: 6px;
-  color: #c7d2fe; font-weight: 500; transition: background 0.15s;
+  color: #E8ECEF; font-weight: 500; transition: background 0.15s;
 }
 .nav-link:hover { background: rgba(255, 255, 255, 0.08); }
 .nav-link.active { background: var(--primary); color: #fff; }
