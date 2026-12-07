@@ -58,7 +58,7 @@ export async function inviteMembers(groupId, emails) {
   let batchError = "";
 
   if (ids.length > 0) {
-    const { data, error } = await supabase.functions.invoke("send-group-invitations", {
+    const { data, error } = await supabase.functions.invoke("sendGroupInvitations", {
       body: { invitationIds: ids },
     });
     if (error) batchError = await readFunctionError(error);
