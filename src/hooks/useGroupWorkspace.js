@@ -13,6 +13,14 @@ export default function useGroupWorkspace(groupId) {
   const [updatedAt, setUpdatedAt] = useState(null);
   const taskTimer = useRef(null);
 
+    // Resend the email for a saved invitation. Returns { sent, error }
+  const resendInvitation = async (invitationId) => {
+    const result = await groupService.resendInvitation(invitationId);
+    await loadWorkspace(); // refresh "email sent / failed" in the Members tab
+    return result;
+  };
+  const checkEmailSetup = () => groupService.checkEmailSetup(groupId);
+
   const loadWorkspace = useCallback(async () => {
     setWorkspace(await groupService.getWorkspace(groupId));
     setUpdatedAt(new Date());
@@ -208,7 +216,7 @@ export default function useGroupWorkspace(groupId) {
   return {
     workspace, tasks, comments, loading, error, updatedAt,
     reload: () => reloadAll(true),
-    invite, revoke, removeMember, attachDocument, importTasks,
+    invite, revoke, resendInvitation, checkEmailSetup, removeMember, attachDocument, importTasks,
     addTask, updateTask, deleteTask, addComment, deleteComment,
     assignTask, distribute, rebalance, // CHANGED
   };

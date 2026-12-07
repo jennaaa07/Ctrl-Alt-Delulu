@@ -3,28 +3,32 @@ import { MAX_INVITES_AT_ONCE, parseGmailList } from "../../utils/gmail";
 import "../../tasks.css";
 
 const RESULT_TEXT = {
-  already_member: "Already in this workspace",
-  already_invited: "Already has a pending invitation",
-  group_full: "The workspace is full (20 people including pending invitations)",
-  invalid: "Not a valid Gmail address",
+  already_member: "Already in this workspace.",
+  group_full: "The workspace is full (20 people including pending invitations).",
+  invalid: "Not a valid Gmail address.",
 };
 
-export default function InviteModal({ groupName, onSend, onClose }) {
+export default function MemberList({
+  members, invitations, isOwner, myUserId,
+  onInvite, onRemove, onRevoke, onCopyLink, onResend, onCheckEmail, onLeave, onDeleteGroup, // CHANGED
+}) {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [results, setResults] = useState(null);
+  const [resending, setResending] = useState(null); // the email being resent
   const inputRef = useRef(null);
 
   const { valid, invalid } = useMemo(() => parseGmailList(text), [text]);
   const tooMany = valid.length > MAX_INVITES_AT_ONCE;
+  const busy = sending || resending !== null;
 
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
 
   useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && !sending && onClose();
+    const onKey = (e) => e.key === "Escape" && !busy && onClose();
     document.addEventListener("keydown", onKey);
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -32,11 +36,11 @@ export default function InviteModal({ groupName, onSend, onClose }) {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = previous;
     };
-  }, [onClose, sending]);
+  }, [onClose, busy]);
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (sending || valid.length === 0 || invalid.length > 0 || tooMany) return;
+    if (busy || valid.length === 0 || invalid.length > 0 || tooMany) return;
     setSending(true);
     setError("");
     try {
@@ -48,8 +52,27 @@ export default function InviteModal({ groupName, onSend, onClose }) {
     }
   }
 
+  // Try the email again for one saved invitation (nothing new is created)
+  async function resend(row) {
+    setResending(row.email);
+    try {
+      const outcome = await onResend(row.invitationId);
+      setResults((prev) =>
+        prev.map((r) =>
+          r.email === row.email
+            ? { ...r, result: "invited", emailSent: outcome.sent === true, emailError: outcome.sent ? "" : outcome.error || "The email was not sent." }
+            : r
+        )
+      );
+    } catch (err) {
+      setResults((prev) => prev.map((r) => (r.email === row.email ? { ...r, result: "invited", emailSent: false, emailError: err.message } : r)));
+    } finally {
+      setResending(null);
+    }
+  }
+
   return (
-    <div className="tp-overlay" onClick={() => !sending && onClose()}>
+    <div className="tp-overlay" onClick={() => !busy && onClose()}>
       <form className="tp-modal" onSubmit={handleSubmit} noValidate role="dialog" aria-modal="true" aria-label="Invite groupmates" onClick={(e) => e.stopPropagation()}>
         <div className="tp-head">
           <h2>Invite groupmates</h2>
@@ -90,22 +113,47 @@ export default function InviteModal({ groupName, onSend, onClose }) {
                 </div>
               )}
               {tooMany && <span className="field-error">Please invite at most {MAX_INVITES_AT_ONCE} people at once.</span>}
+              {sending && (
+                <p className="muted small" role="status">Saving the invitations and sending the emails…</p>
+              )}
             </>
           ) : (
             <div className="cb-results">
               {results.map((r) => (
                 <div key={r.email} className="cb-result">
                   <strong>{r.email}</strong>
-                  {r.result === "invited" ? (
-                    r.emailSent ? (
-                      <span className="cb-ok">✓ Invitation emailed</span>
-                    ) : (
+
+                  {r.result === "invited" && r.emailSent && (
+                    <span className="cb-ok">
+                      ✓ Invitation saved. The email was accepted by the email provider. Ask them to check their inbox (and spam folder).
+                    </span>
+                  )}
+
+                  {r.result === "invited" && !r.emailSent && (
+                    <>
                       <span className="cb-warn">
-                        ⚠ Invitation saved, but the email wasn't sent. {r.emailError} You can copy the invite link from the Members tab.
+                        ⚠ Invitation saved, but the email was NOT sent. {r.emailError}
                       </span>
-                    )
-                  ) : (
-                    <span className="cb-warn">{RESULT_TEXT[r.result] || r.result}</span>
+                      <span className="muted small">You can retry, or copy the invite link from the Members tab.</span>
+                    </>
+                  )}
+
+                  {r.result === "already_invited" && (
+                    <>
+                      <span className="cb-warn">
+                        Already has a pending invitation (no duplicate was created).{" "}
+                        {r.emailSentAt ? "An email was sent before." : "No email has been sent yet."}
+                      </span>
+                    </>
+                  )}
+
+                  {RESULT_TEXT[r.result] && <span className="cb-warn">{RESULT_TEXT[r.result]}</span>}
+
+                  {/* Retry for failed or already-pending invitations */}
+                  {r.invitationId && !(r.result === "invited" && r.emailSent) && (
+                    <button type="button" className="btn secondary small" style={{ justifySelf: "start" }} disabled={busy} onClick={() => resend(r)}>
+                      {resending === r.email ? "Sending…" : "Resend email"}
+                    </button>
                   )}
                 </div>
               ))}
@@ -124,7 +172,7 @@ export default function InviteModal({ groupName, onSend, onClose }) {
                 </button>
               </>
             ) : (
-              <button type="button" className="btn primary" onClick={onClose}>Done</button>
+              <button type="button" className="btn primary" disabled={busy} onClick={onClose}>Done</button>
             )}
           </div>
         </div>

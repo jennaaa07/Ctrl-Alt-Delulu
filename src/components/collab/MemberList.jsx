@@ -51,34 +51,50 @@ export default function MemberList({
         ))}
       </section>
 
-      {isOwner && (
+            {isOwner && (
         <section className="card">
-          <h2>Invitations</h2>
+          <div className="section-head">
+            <h2>Invitations</h2>
+            <button className="btn secondary small" onClick={onCheckEmail}>Check email setup</button>
+          </div>
           {invitations.length === 0 ? (
             <p className="muted">No pending invitations. Invite groupmates with their Gmail addresses.</p>
           ) : (
-            invitations.map((inv) => (
-              <div key={inv.id} className="cb-member">
-                <Avatar email={inv.email} size={40} />
-                <div className="cb-member-info">
-                  <div className="task-title">{inv.email}</div>
-                  <div className="muted small">
-                    Invited {formatShortDate(inv.createdAt.slice(0, 10))}
-                    {inv.status === "pending" && (inv.emailSentAt ? " · email sent" : " · email not sent")}
+            invitations.map((inv) => {
+              // The most recent email attempt decides what we show
+              const emailLine = inv.status !== "pending"
+                ? ""
+                : inv.emailError
+                  ? "Last email attempt failed"
+                  : inv.emailSentAt
+                    ? "Email accepted by the email provider"
+                    : "Email not sent yet";
+              return (
+                <div key={inv.id} className="cb-member">
+                  <Avatar email={inv.email} size={40} />
+                  <div className="cb-member-info">
+                    <div className="task-title">{inv.email}</div>
+                    <div className="muted small">
+                      Invited {formatShortDate(inv.createdAt.slice(0, 10))}
+                      {emailLine && ` · ${emailLine}`}
+                    </div>
+                    {inv.emailError && inv.status === "pending" && <div className="field-error">{inv.emailError}</div>}
                   </div>
-                  {inv.emailError && inv.status === "pending" && <div className="field-error">{inv.emailError}</div>}
-                </div>
-                <span className={`cb-badge ${inv.status}`}>
-                  {inv.status === "pending" ? "Pending" : inv.status === "expired" ? "Expired" : "Declined"}
-                </span>
-                {inv.status === "pending" && (
-                  <span className="cb-confirm">
-                    <button className="btn secondary small" onClick={() => onCopyLink(inv)}>Copy link</button>
-                    <button className="btn danger small" disabled={busy} onClick={() => run(() => onRevoke(inv))}>Cancel</button>
+                  <span className={`cb-badge ${inv.status}`}>
+                    {inv.status === "pending" ? "Pending" : inv.status === "expired" ? "Expired" : "Declined"}
                   </span>
-                )}
-              </div>
-            ))
+                  {inv.status === "pending" && (
+                    <span className="cb-confirm">
+                      <button className="btn primary small" disabled={busy} onClick={() => run(() => onResend(inv))}>
+                        {inv.emailSentAt && !inv.emailError ? "Resend email" : "Send email"}
+                      </button>
+                      <button className="btn secondary small" onClick={() => onCopyLink(inv)}>Copy link</button>
+                      <button className="btn danger small" disabled={busy} onClick={() => run(() => onRevoke(inv))}>Cancel</button>
+                    </span>
+                  )}
+                </div>
+              );
+            })
           )}
         </section>
       )}

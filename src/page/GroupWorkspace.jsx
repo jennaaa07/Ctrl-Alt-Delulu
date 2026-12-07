@@ -285,23 +285,49 @@ export default function GroupWorkspace({ documents = [] }) { // CHANGED: documen
             const ok = await run(() => groupService.deleteGroup(groupId));
             if (ok) navigate("/collaboration");
           }}
+
+                    onResend={async (inv) => {
+            try {
+              const result = await ws.resendInvitation(inv.id);
+              setNotice(
+                result.sent
+                  ? { type: "success", text: `The email to ${inv.email} was accepted by the email provider. Ask them to check their inbox (and spam).` }
+                  : { type: "error", text: `The email to ${inv.email} was not sent: ${result.error}` }
+              );
+            } catch (err) {
+              setNotice({ type: "error", text: err.message });
+            }
+          }}
+          onCheckEmail={async () => {
+            try {
+              const s = await ws.checkEmailSetup();
+              setNotice(
+                s.missing.length === 0
+                  ? { type: "success", text: `Email settings found (provider: ${s.provider}). Invitation links point to ${s.appUrl}. Sending still needs the provider to accept your sender address.` }
+                  : { type: "error", text: `Email isn't fully set up. Missing: ${s.missing.join(", ")}.` }
+              );
+            } catch (err) {
+              setNotice({ type: "error", text: err.message });
+            }
+          }}
         />
       )}
 
-      {showInvite && (
+            {showInvite && (
         <InviteModal
           groupName={workspace.group.name}
+          onResend={(invitationId) => ws.resendInvitation(invitationId)}
           onSend={async (emails) => {
             const results = await ws.invite(emails);
-            const sent = results.filter((r) => r.result === "invited" && r.emailSent).length;
-            const saved = results.filter((r) => r.result === "invited").length;
-            if (saved > 0) {
-              setNotice({
-                type: sent === saved ? "success" : "error",
-                text: sent === saved
-                  ? `${sent} invitation${sent === 1 ? "" : "s"} sent. They're pending until accepted.`
-                  : `${saved} invitation${saved === 1 ? "" : "s"} saved, but ${saved - sent} email${saved - sent === 1 ? "" : "s"} couldn't be sent. See the Members tab.`,
-              });
+            const saved = results.filter((r) => r.result === "invited");
+            const accepted = saved.filter((r) => r.emailSent).length;
+            if (saved.length > 0) {
+              const firstError = saved.find((r) => !r.emailSent)?.emailError;
+              setNotice(
+                accepted === saved.length
+                  ? { type: "success", text: `${accepted} invitation email${accepted === 1 ? "" : "s"} accepted by the email provider. They're pending until accepted.` }
+                  : { type: "error", text: `${saved.length} invitation${saved.length === 1 ? "" : "s"} saved, but ${saved.length - accepted} email${saved.length - accepted === 1 ? "" : "s"} could not be sent: ${firstError}` }
+              );
             }
             return results;
           }}
