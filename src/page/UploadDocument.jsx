@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { formatFileSize } from "../utils/helpers";
 import { CATEGORIES } from "../constants/categories"; 
 import { validateFile } from "../services/documentService"; 
+import PageHeader from "../components/PageHeader";
 
 export default function UploadDocument({ onAddDocument }) {
   const [file, setFile] = useState(null);

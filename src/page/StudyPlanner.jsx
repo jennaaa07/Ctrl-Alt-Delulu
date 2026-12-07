@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
+import PageHeader from "../components/PageHeader";
 import "../StudyPlanner.css";
 
 export default function StudyPlanner({ tasks = [] }) {
@@ -114,21 +115,11 @@ export default function StudyPlanner({ tasks = [] }) {
   return (
     <div className="study-planner">
 
-      {/* Header */}
-      <div className="study-planner-header">
-        <div>
-          <span className="study-planner-tag">
-            ✦ SMART LEARNING
-          </span>
-
-          <h1>AI Smart Study Planner</h1>
-
-          <p>
-            Your personal AI-powered academic study planner.
-            Stay organised and achieve your study goals.
-          </p>
-        </div>
-      </div>
+      {/* Shared Page Header */}
+      <PageHeader
+        title="AI Smart Study Planner"
+        subtitle="Your personal AI-powered academic study planner. Stay organised and achieve your study goals."
+      />
 
       {/* Statistics */}
       <div className="study-planner-stats">

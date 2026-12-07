@@ -4,6 +4,7 @@ import EmptyState from "../components/EmptyState";
 import useGroupDirectory from "../hooks/useGroupDirectory";
 import { useAuth } from "../context/AuthContext";
 import * as groupService from "../services/groupService";
+import PageHeader from "../components/PageHeader";
 import "../collab.css";
 import "../tasks.css";
 
@@ -51,13 +52,18 @@ export default function GroupCollaboration({ documents, onInvitationsChanged }) 
 
   return (
     <div className="cb-page">
-      <div className="section-head">
-        <div>
-          <h1>Smart Task Breakdown</h1>
-          <p className="muted">Work on the same assignment with your groupmates in one shared workspace.</p>
-        </div>
-        <button className="btn primary" onClick={() => setShowCreate(true)}>+ Create Workspace</button>
-      </div>
+      <PageHeader
+        title="Smart Task Breakdown"
+        subtitle="Work on the same assignment with your groupmates in one shared workspace."
+        actions={
+          <button
+            className="btn primary"
+            onClick={() => setShowCreate(true)}
+          >
+            + Create Workspace
+          </button>
+        }
+      />
 
       {notice && <div className={`cb-notice ${notice.type}`} role="status" aria-live="polite">{notice.text}</div>}
       {directory.error && <div className="banner error"><span>{directory.error}</span></div>}

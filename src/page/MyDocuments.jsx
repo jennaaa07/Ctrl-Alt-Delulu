@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import DocumentCard from "../components/DocumentCard";
 import EmptyState from "../components/EmptyState";
 import TaskPreviewModal from "../components/TaskPreviewModal";
+import PageHeader from "../components/PageHeader";
 import { canViewAnalysis, canExtractTasks } from "../utils/analysisParser";
 
 export default function MyDocuments({ documents, tasks = [], onAddTasks, onDeleteDocument }) {
@@ -16,15 +17,11 @@ export default function MyDocuments({ documents, tasks = [], onAddTasks, onDelet
 
   return (
     <div>
-      <div className="section-head">
-        <div>
-          <h1>My Documents</h1>
-          <p className="muted">{documents.length} document(s)</p>
-        </div>
-        <Link to="/upload" className="btn primary">
-          + Upload
-        </Link>
-      </div>
+      <PageHeader
+        title="My Documents"
+        subtitle={`${documents.length} document(s)`}
+        actions={<Link to="/upload" className="btn primary">+ Upload</Link>}
+      />
 
       {documents.length === 0 ? (
         <div className="card" style={{ marginTop: 16 }}>

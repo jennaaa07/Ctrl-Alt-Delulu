@@ -10,6 +10,7 @@ import useGroupWorkspace from "../hooks/useGroupWorkspace";
 import { useAuth } from "../context/AuthContext";
 import { readStoredAnalysis } from "../utils/analysisParser";
 import * as groupService from "../services/groupService";
+import PageHeader from "../components/PageHeader";
 import WorkloadDashboard from "../components/collab/WorkloadDashboard"; // CHANGED
 import "../collab.css";
 

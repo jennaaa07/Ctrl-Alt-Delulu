@@ -5,6 +5,7 @@ import DocumentLibrary from "../components/hub/DocumentLibrary";
 import DocumentPreview from "../components/hub/DocumentPreview";
 import { DOCUMENT_STATUS } from "../services/documentService";
 import { formatFileSize } from "../utils/helpers";
+import PageHeader from "../components/PageHeader";
 import { useNavigate } from "react-router-dom";
 
 export default function DocumentHub({

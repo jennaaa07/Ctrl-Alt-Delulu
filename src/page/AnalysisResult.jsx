@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabaseClient";
 import { analyzeDocument } from "../services/documentService"; 
 import { hasContent, normalizeAnalysis, readStoredAnalysis } from "../utils/analysisParser"; 
 import "../analysis.css";
+import PageHeader from "../components/PageHeader";
 
 const HUB_PATH = "/hub"; 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

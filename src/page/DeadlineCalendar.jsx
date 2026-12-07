@@ -6,6 +6,7 @@ import TaskFormModal from "../components/calendar/TaskFormModal";
 import TaskDrawer from "../components/calendar/TaskDrawer";
 import useSubtasks from "../hooks/useSubtasks";
 import { useAuth } from "../context/AuthContext";
+import PageHeader from "../components/PageHeader";
 import { fromDateString, isOverdue, todayString } from "../utils/calendar";
 import "../calendar.css";
 
@@ -81,12 +82,7 @@ export default function DeadlineCalendar({
 
   return (
     <div className="dc-page">
-      <div className="section-head">
-        <div>
-          <h1>Deadline Calendar</h1>
-          <p className="muted">See every deadline on a calendar and manage your tasks in one place.</p>
-        </div>
-      </div>
+      <PageHeader title="Deadline Calendar" subtitle="See every deadline on a calendar and manage your tasks in one place." />
 
       {notice && (
         <div className={`dc-notice ${notice.type}`} role="status" aria-live="polite">{notice.text}</div>

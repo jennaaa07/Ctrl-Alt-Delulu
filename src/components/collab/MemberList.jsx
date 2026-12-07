@@ -3,8 +3,18 @@ import Avatar from "./Avatar";
 import { formatShortDate } from "../../utils/calendar";
 
 export default function MemberList({
-  members, invitations, isOwner, myUserId,
-  onInvite, onRemove, onRevoke, onCopyLink, onLeave, onDeleteGroup,
+  members, 
+  invitations, 
+  isOwner, 
+  myUserId,
+  onInvite, 
+  onRemove, 
+  onRevoke, 
+  onCopyLink, 
+  onResend,
+  onCheckEmail,
+  onLeave, 
+  onDeleteGroup,
 }) {
   const [confirm, setConfirm] = useState(null); 
   const [busy, setBusy] = useState(false);

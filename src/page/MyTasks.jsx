@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import TaskItem from "../components/TaskItem";
 import TaskEditModal from "../components/TaskEditModal";
 import EmptyState from "../components/EmptyState";
+import PageHeader from "../components/PageHeader";
 import { sortTasks } from "../utils/priority"; 
 
 export default function MyTasks({
@@ -46,12 +47,13 @@ export default function MyTasks({
 
   return (
     <div>
-      <h1>My Tasks</h1>
-      <p className="muted">
-        Tasks you've added from your analysed documents.
-        {tasks.length > 0 && ` ${pendingCount} pending · ${completedCount} completed.`}
-        {tasks.length > 0 && " Sorted by priority, then nearest deadline."}
-      </p>
+      <PageHeader
+        title="My Tasks"
+        subtitle={
+          "Tasks you've added from your analysed documents." +
+          (tasks.length > 0 ? ` ${pendingCount} pending · ${completedCount} completed. Sorted by priority, then nearest deadline.` : "")
+        }
+      />
 
       {error && (
         <div className="banner error">
