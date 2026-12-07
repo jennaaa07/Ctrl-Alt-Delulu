@@ -25,6 +25,22 @@ export async function listMyInvitations() {
   return await rpc("my_pending_invitations", {});
 }
 
+// Accept an invitation
+export async function acceptInvitation(invitation, token = null) {
+  const invitationId =
+    typeof invitation === "string"
+      ? invitation
+      : invitation?.id;
+
+  if (!invitationId) {
+    throw new Error("Invalid invitation ID.");
+  }
+
+  return await rpc("accept_invitation", {
+    p_invitation_id: invitationId,
+    p_token: token,
+  });
+}
 
 // Get workspace details, members and tasks
 export async function getWorkspace(groupId) {
