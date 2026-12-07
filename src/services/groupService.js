@@ -20,6 +20,19 @@ export async function listMyGroups() {
   return await rpc("list_my_groups", {});
 }
 
+// Get all invitations received by the current user
+export async function listMyInvitations() {
+  return await rpc("my_pending_invitations", {});
+}
+
+
+// Get workspace details, members and tasks
+export async function getWorkspace(groupId) {
+  return await rpc("get_group_workspace", {
+    p_group_id: groupId,
+  });
+}
+
 // Create a new workspace
 export async function createGroup(documentId, name) {
   return await rpc("create_group", {
