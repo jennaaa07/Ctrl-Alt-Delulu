@@ -13,6 +13,7 @@ import useTasks from "./hooks/useTasks";
 import DeadlineCalendar from "./page/DeadlineCalendar"; 
 import GroupCollaboration from "./page/GroupCollaboration"; 
 import GroupWorkspace from "./page/GroupWorkspace"; 
+import StudyPlanner from "./page/StudyPlanner";
 import useInvitationCount from "./hooks/useInvitationCount"; 
 
 export default function App() {
@@ -109,6 +110,12 @@ export default function App() {
                 />
               }
             />
+
+            <Route
+              path="/study-planner"
+              element={<StudyPlanner tasks={tasks} />}
+            />
+
             <Route path="/analysis/:documentId" element={<AnalysisResult onAnalysed={docs.reload} />} />
             
             <Route

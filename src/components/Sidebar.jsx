@@ -7,6 +7,7 @@ const links = [
   { to: "/documents", label: "My Documents", icon: "📄" },
   { to: "/tasks", label: "My Tasks", icon: "✅" },
   { to: "/collaboration", label: "Smart Task Breakdown", icon: "👥" }, 
+  { to: "/study-planner", label: "AI Study Planner", icon: "🧠" },
 ];
 
 export default function Sidebar({ isOpen, onClose, userEmail, onSignOut, badges = {} }) { 

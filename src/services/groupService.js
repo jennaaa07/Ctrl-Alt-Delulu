@@ -15,6 +15,19 @@ async function rpc(name, args) {
   return data;
 }
 
+// Get all workspaces belonging to the current user
+export async function listMyGroups() {
+  return await rpc("list_my_groups", {});
+}
+
+// Create a new workspace
+export async function createGroup(documentId, name) {
+  return await rpc("create_group", {
+    p_document_id: documentId,
+    p_name: name,
+  });
+}
+
 // Turns any Edge Function failure into a message that says what to fix
 async function describeFunctionError(error) {
   // The function ran and answered with an error (we can read its reply)
