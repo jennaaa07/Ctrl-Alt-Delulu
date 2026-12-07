@@ -27,14 +27,14 @@ async function describeFunctionError(error) {
       /* not JSON, fall through */
     }
     if (status === 404) {
-      return "The email function 'send-group-invitations' was not found (404). It isn't deployed in this Supabase project. Run: supabase functions deploy send-group-invitations";
+      return "The email function 'sendGroupInvitations' was not found (404). It isn't deployed in this Supabase project. Run: supabase functions deploy sendGroupInvitations";
     }
     if (status === 401) return "You aren't signed in, or your session expired. Sign out and sign in again.";
-    return `The email function returned an error (HTTP ${status}). Check Supabase → Edge Functions → send-group-invitations → Logs.`;
+    return `The email function returned an error (HTTP ${status}). Check Supabase → Edge Functions → sendGroupInvitations → Logs.`;
   }
   // The request never got an answer
   if (error?.name === "FunctionsFetchError") {
-    return "Could not reach the email function 'send-group-invitations'. It is probably not deployed in this Supabase project, or the browser blocked the request (CORS). Open DevTools → Network to see the status, and see the setup steps.";
+    return "Could not reach the email function 'sendGroupInvitations'. It is probably not deployed in this Supabase project, or the browser blocked the request (CORS). Open DevTools → Network to see the status, and see the setup steps.";
   }
   return error?.message || "The email function failed for an unknown reason.";
 }
@@ -42,7 +42,7 @@ async function describeFunctionError(error) {
 // Asks the Edge Function to email these (already saved) invitations.
 // Returns one result per invitation: { invitationId, sent, error }
 async function sendInvitationEmails(invitationIds) {
-  const { data, error } = await supabase.functions.invoke("send-group-invitations", { body: { invitationIds } });
+  const { data, error } = await supabase.functions.invoke("sendGroupInvitations", { body: { invitationIds } });
   if (error) throw new Error(await describeFunctionError(error));
   if (data?.error) throw new Error(data.error);
   return data?.results || [];
@@ -80,7 +80,7 @@ export async function resendInvitation(invitationId) {
 
 // Owner: which email settings are missing on the server?
 export async function checkEmailSetup(groupId) {
-  const { data, error } = await supabase.functions.invoke("send-group-invitations", {
+  const { data, error } = await supabase.functions.invoke("sendGroupInvitations", {
     body: { action: "status", groupId },
   });
   if (error) throw new Error(await describeFunctionError(error));
