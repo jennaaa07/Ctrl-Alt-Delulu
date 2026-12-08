@@ -1,6 +1,16 @@
 # TaskLulu 🎓
 ### AI-Powered Academic & Group Assignment Management System
 
+**ILMU Hackathon Project**
+
+| Project Information | Details |
+|---|---|
+| Project Name | TaskLulu |
+| Team Name | Ctrl + Alt + Delulu |
+| Competition | ILMU Hackathon |
+| Live Demo | https://tasklulu-ai.vercel.app/ |
+
+## About TaskLulu
 TaskLulu is a web-based academic management system designed to help university students organise assignments, understand academic requirements, collaborate with team members, manage responsibilities, and track assignment progress.
 
 By combining AI-powered academic tools with task management and team collaboration features, TaskLulu aims to make assignment planning more organised, efficient, and manageable.
