@@ -6,7 +6,7 @@
 | Project Information | Details |
 |---|---|
 | Project Name | TaskLulu |
-| Team Name | Ctrl + Alt + Delulu |
+| Team Name | Ctrl Alt Delulu |
 | Competition | ILMU Hackathon |
 | Live Demo | https://tasklulu-ai.vercel.app/ |
 
